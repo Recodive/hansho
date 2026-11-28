@@ -9,7 +9,7 @@
           "platform": "ios"
         },
         {
-          "joined_at": "2023-11-14T22:13:20Z",
+          "joined_at": "2023-11-14T22:13:21Z",
           "name": "Alice's Watch",
           "platform": "ios"
         }
@@ -21,38 +21,38 @@
     {
       "devices": [
         {
-          "joined_at": "2023-11-14T22:13:20Z",
+          "joined_at": "2023-11-14T22:13:22Z",
           "name": "Bob \u003cb\u003ephone\u003c/b\u003e",
           "platform": "ios"
         }
       ],
       "display_name": "",
       "name": "bob",
-      "paired_at": "2023-11-14T22:13:20Z"
+      "paired_at": "2023-11-14T22:13:22Z"
     },
     {
       "devices": [
         {
-          "joined_at": "2023-11-14T22:13:20Z",
+          "joined_at": "2023-11-14T22:13:22Z",
           "name": "Carl phone",
           "platform": "ios"
         }
       ],
       "display_name": "",
       "name": "carl",
-      "paired_at": "2023-11-14T22:13:20Z"
+      "paired_at": "2023-11-14T22:13:22Z"
     },
     {
       "devices": [
         {
-          "joined_at": "2023-11-14T22:13:20Z",
+          "joined_at": "2023-11-14T22:13:22Z",
           "name": "Zed phone",
           "platform": "ios"
         }
       ],
       "display_name": "",
       "name": "Zed",
-      "paired_at": "2023-11-14T22:13:20Z"
+      "paired_at": "2023-11-14T22:13:22Z"
     }
   ]
 }

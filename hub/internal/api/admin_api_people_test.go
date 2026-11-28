@@ -81,9 +81,11 @@ func TestAdminAPIPeople(t *testing.T) {
 	}
 	phone, watch := e.newDevice("Alice's iPhone"), e.newDevice("Alice's Watch")
 	phone.pair("alice")
+	e.clk.Advance(time.Second) // devices of one second have no fixed order
 	if r := watch.addTo(phone.PairingID, phone.PairingKey); r.Code != 201 {
 		t.Fatalf("add device: %d %s", r.Code, r.Body)
 	}
+	e.clk.Advance(time.Second)
 	e.newDevice("Bob <b>phone</b>").pair("bob")
 	gone := e.newDevice("Gone phone") // a pairing that ended is not listed
 	gone.pair("gone")
