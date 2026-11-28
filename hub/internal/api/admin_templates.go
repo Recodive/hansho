@@ -268,7 +268,7 @@ func (s *server) adminTemplateSubmit(w http.ResponseWriter, r *http.Request, csr
 		}
 		version = cur.Version + 1
 	}
-	if e := s.saveTemplate(v.ID, version, body); e != nil {
+	if e := s.saveTemplate(v.ID, version, body, store.By{}); e != nil {
 		switch {
 		case e.Err != nil:
 			s.adminTemplatesError(w, csrf, e.Err)
@@ -311,7 +311,7 @@ func (s *server) adminTemplateDeletePage(w http.ResponseWriter, r *http.Request,
 // API's 409). The store decides; the list of channels is only for the page.
 func (s *server) adminTemplateDeleteDo(w http.ResponseWriter, r *http.Request, csrf string) {
 	id := r.PathValue("id")
-	ok, err := s.Store.DeleteTemplate(id)
+	ok, err := s.Store.DeleteTemplate(id, store.By{})
 	switch {
 	case errors.Is(err, store.ErrInUse):
 		uses, err := s.adminUses(id, channelTemplate)

@@ -120,7 +120,7 @@ func (s *server) adminSoundUpload(w http.ResponseWriter, r *http.Request, csrf s
 	}
 	ct := adminSoundType(name, data)
 	if len(errs) == 0 {
-		snd, e := s.saveSound(id, ct, data)
+		snd, e := s.saveSound(id, ct, data, store.By{})
 		switch {
 		case e == nil:
 			s.log.Info("admin: sound saved", "id", lc(id), "type", ct, "bytes", len(data))
@@ -169,7 +169,7 @@ func (s *server) adminSoundDeletePage(w http.ResponseWriter, r *http.Request, cs
 // adminSoundDeleteDo deletes the sound through the store, which refuses while a live channel names it (the API's 409).
 func (s *server) adminSoundDeleteDo(w http.ResponseWriter, r *http.Request, csrf string) {
 	id := r.PathValue("id")
-	ok, err := s.Store.DeleteSound(id)
+	ok, err := s.Store.DeleteSound(id, store.By{})
 	switch {
 	case errors.Is(err, store.ErrInUse):
 		uses, err := s.adminUses(id, channelSound)

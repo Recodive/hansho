@@ -40,7 +40,7 @@ func TestMigrationsIdempotentOnReopen(t *testing.T) {
 	}
 	defer st.Close()
 	var n int
-	if err := st.db.QueryRow(`SELECT COUNT(*) FROM schema_migrations`).Scan(&n); err != nil || n != 5 { // 001_init, 002_unique_active_device, 003_feed_title, 004_audiences and 005_page_ack, each applied once
+	if err := st.db.QueryRow(`SELECT COUNT(*) FROM schema_migrations`).Scan(&n); err != nil || n != 6 { // 001_init … 006_provenance_and_feed_overrides, each applied once
 		t.Fatalf("migrations applied %d times (%v)", n, err)
 	}
 	var fk int
@@ -418,7 +418,7 @@ func TestMigrationRetiresDuplicateActiveDevices(t *testing.T) {
 
 func TestListFeeds(t *testing.T) {
 	st := openTest(t)
-	st.UpsertChannel(Channel{ID: "ops", Name: "Ops", DefaultLevel: "active", MaxLevel: "page", Audience: Audience{Mode: AudienceOnly, Users: []string{"alice"}}})
+	st.UpsertChannel(Channel{ID: "ops", Name: "Ops", DefaultLevel: "active", MaxLevel: "page", Audience: Audience{Mode: AudienceOnly, Users: []string{"alice"}}}, By{})
 	put := func(f Feed) {
 		t.Helper()
 		f.DataJSON, f.UpdatedAt = `{"secret":1}`, t0

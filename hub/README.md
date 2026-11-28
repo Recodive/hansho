@@ -212,6 +212,12 @@ After `max_retries` (default 5) resends it gets one more interval, then
 expires. Encrypted alert payloads above 4096 bytes are rejected with
 `413 payload_too_large`.
 
+### Provenance
+
+A write to `PUT /api/v1/{channels,groups,templates,sounds}/{id}` may carry `X-Hansho-Managed-By: <word>` (lowercase, `[a-z][a-z0-9-]{0,31}`; the Terraform provider sends `terraform`). The hub remembers it on the object, and the admin UI treats a marked object as read-only until someone takes it over. A write without the header clears the mark, so any sender can always overwrite. A template PUT still needs a higher `version` to be accepted, so it marks only when it is accepted. DELETE ignores the header. The mark is advisory, not access control: any API key holder can send the header. The sender API does not show it.
+
+Terraform only writes when it finds a difference, so an object is marked by the next apply that changes it. An object that Terraform created before this existed stays unmarked until then. To mark one now, change it in a way Terraform sees (for example, a trivial edit and apply, then revert and apply again).
+
 ### Template reference
 
 A template `body` is a tree of `{"type": ...}` nodes (depth 8, 64 nodes). Root-only

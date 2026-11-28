@@ -104,7 +104,7 @@ func (s *server) adminGroupSubmit(w http.ResponseWriter, r *http.Request, csrf, 
 		}
 	}
 	if len(errs) == 0 {
-		got, e := s.saveGroup(id, lines)
+		got, e := s.saveGroup(id, lines, store.By{})
 		switch {
 		case e != nil && e.Err != nil:
 			s.adminGroupsError(w, csrf, e.Err)
@@ -185,7 +185,7 @@ func (s *server) adminGroupDeletePage(w http.ResponseWriter, r *http.Request, cs
 
 func (s *server) adminGroupDeleteDo(w http.ResponseWriter, r *http.Request, csrf string) {
 	id := r.PathValue("id")
-	ok, err := s.Store.DeleteGroup(id)
+	ok, err := s.Store.DeleteGroup(id, store.By{})
 	switch {
 	case err != nil:
 		s.adminGroupsError(w, csrf, err)

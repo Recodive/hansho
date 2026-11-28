@@ -8,7 +8,7 @@ import (
 
 func TestAudienceModes(t *testing.T) {
 	st := openTest(t)
-	if err := st.PutGroup("oncall", []string{"alice", "bob"}); err != nil {
+	if err := st.PutGroup("oncall", []string{"alice", "bob"}, By{}); err != nil {
 		t.Fatal(err)
 	}
 	cases := []struct {
@@ -46,7 +46,7 @@ func TestGroupsAreReplacedWholeAndResolvedLive(t *testing.T) {
 	if _, err := st.GetGroup("oncall"); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("unknown group: %v", err)
 	}
-	if err := st.PutGroup("oncall", []string{"bob", "alice", "bob"}); err != nil {
+	if err := st.PutGroup("oncall", []string{"bob", "alice", "bob"}, By{}); err != nil {
 		t.Fatal(err)
 	}
 	if got, _ := st.GetGroup("oncall"); !reflect.DeepEqual(got, []string{"alice", "bob"}) {
@@ -64,25 +64,25 @@ func TestGroupsAreReplacedWholeAndResolvedLive(t *testing.T) {
 	if !allowed("alice") || allowed("carol") {
 		t.Fatal("wrong members")
 	}
-	if err := st.PutGroup("oncall", []string{"carol"}); err != nil {
+	if err := st.PutGroup("oncall", []string{"carol"}, By{}); err != nil {
 		t.Fatal(err)
 	}
 	if allowed("alice") || !allowed("carol") {
 		t.Fatal("replace did not take effect at once")
 	}
-	if err := st.PutGroup("oncall", []string{}); err != nil {
+	if err := st.PutGroup("oncall", []string{}, By{}); err != nil {
 		t.Fatal(err)
 	}
 	if got, err := st.GetGroup("oncall"); err != nil || len(got) != 0 {
 		t.Fatalf("empty group: %v %v", got, err)
 	}
-	if err := st.PutGroup("oncall", []string{"carol"}); err != nil {
+	if err := st.PutGroup("oncall", []string{"carol"}, By{}); err != nil {
 		t.Fatal(err)
 	}
-	if ok, err := st.DeleteGroup("oncall"); err != nil || !ok {
+	if ok, err := st.DeleteGroup("oncall", By{}); err != nil || !ok {
 		t.Fatalf("delete: %v %v", ok, err)
 	}
-	if ok, _ := st.DeleteGroup("oncall"); ok {
+	if ok, _ := st.DeleteGroup("oncall", By{}); ok {
 		t.Fatal("second delete reported a change")
 	}
 	if allowed("carol") {
@@ -93,7 +93,7 @@ func TestGroupsAreReplacedWholeAndResolvedLive(t *testing.T) {
 func TestChannelAudienceRoundTripAndAccess(t *testing.T) {
 	st := openTest(t)
 	ch := Channel{ID: "ops", Name: "Ops", DefaultLevel: "active", MaxLevel: "page"}
-	if err := st.UpsertChannel(ch); err != nil {
+	if err := st.UpsertChannel(ch, By{}); err != nil {
 		t.Fatal(err)
 	}
 	got, _ := st.GetChannel("ops")
@@ -101,7 +101,7 @@ func TestChannelAudienceRoundTripAndAccess(t *testing.T) {
 		t.Fatalf("default audience %+v", got.Audience)
 	}
 	ch.Audience = Audience{Mode: AudienceOnly, Users: []string{"alice", "not-paired-yet"}, Groups: []string{"oncall"}}
-	if err := st.UpsertChannel(ch); err != nil {
+	if err := st.UpsertChannel(ch, By{}); err != nil {
 		t.Fatal(err)
 	}
 	got, _ = st.GetChannel("ops")
@@ -115,7 +115,7 @@ func TestChannelAudienceRoundTripAndAccess(t *testing.T) {
 	}
 	// An upsert without an audience is everyone again.
 	ch.Audience = Audience{}
-	st.UpsertChannel(ch)
+	st.UpsertChannel(ch, By{})
 	if ok, _ := st.CanAccessChannel("bob", "ops"); !ok {
 		t.Fatal("upsert without audience did not reset it")
 	}
@@ -127,7 +127,7 @@ func TestChannelAudienceRoundTripAndAccess(t *testing.T) {
 func TestFeedInheritsChannelAudienceUnlessItSetsItsOwn(t *testing.T) {
 	st := openTest(t)
 	st.UpsertChannel(Channel{ID: "ops", Name: "Ops", DefaultLevel: "active", MaxLevel: "page",
-		Audience: Audience{Mode: AudienceOnly, Users: []string{"alice"}}})
+		Audience: Audience{Mode: AudienceOnly, Users: []string{"alice"}}}, By{})
 	put := func(id, channel string, aud *Audience) {
 		t.Helper()
 		if err := st.UpsertFeed(Feed{ID: id, ChannelID: channel, Audience: aud, DataJSON: "{}", UpdatedAt: t0}); err != nil {
@@ -169,7 +169,7 @@ func TestFeedInheritsChannelAudienceUnlessItSetsItsOwn(t *testing.T) {
 	}
 
 	// The channel's audience changes at once for the feeds that inherit it.
-	st.UpsertChannel(Channel{ID: "ops", Name: "Ops", DefaultLevel: "active", MaxLevel: "page"})
+	st.UpsertChannel(Channel{ID: "ops", Name: "Ops", DefaultLevel: "active", MaxLevel: "page"}, By{})
 	f, _ := st.GetFeedForUser("inherits", "bob")
 	if !bob.Allows(f.Effective) {
 		t.Fatal("feed did not follow the channel's audience")

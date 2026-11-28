@@ -459,7 +459,7 @@ func (s *server) adminChannelSubmit(w http.ResponseWriter, r *http.Request, csrf
 	}
 	if len(errs) == 0 {
 		c, e := s.saveChannel(v.ID, channelInput{Name: v.Name, DefaultLevel: v.DefaultLevel, MaxLevel: v.MaxLevel, Sound: v.Sound,
-			TemplateID: v.Template, Thread: v.Thread, Actions: actions, Audience: &aud})
+			TemplateID: v.Template, Thread: v.Thread, Actions: actions, Audience: &aud}, store.By{})
 		if e != nil && e.Err != nil {
 			s.adminChannelsError(w, csrf, e.Err)
 			return
@@ -542,7 +542,7 @@ func (s *server) adminChannelDeletePage(w http.ResponseWriter, r *http.Request, 
 
 func (s *server) adminChannelDeleteDo(w http.ResponseWriter, r *http.Request, csrf string) {
 	id := r.PathValue("id")
-	ok, err := s.Store.DeleteChannel(id, s.Now())
+	ok, err := s.Store.DeleteChannel(id, s.Now(), store.By{})
 	switch {
 	case err != nil:
 		s.adminChannelsError(w, csrf, err)

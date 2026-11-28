@@ -325,7 +325,7 @@ func TestActivityAlertDroppedOnPassiveChannel(t *testing.T) {
 	}{{"passive", false}, {"active", true}} {
 		t.Run(tc.maxLevel, func(t *testing.T) {
 			f := newFixture(t)
-			if err := f.st.UpsertChannel(store.Channel{ID: "ops", Name: "Ops", DefaultLevel: "passive", MaxLevel: tc.maxLevel, Thread: "ops-thread"}); err != nil {
+			if err := f.st.UpsertChannel(store.Channel{ID: "ops", Name: "Ops", DefaultLevel: "passive", MaxLevel: tc.maxLevel, Thread: "ops-thread"}, store.By{}); err != nil {
 				t.Fatal(err)
 			}
 			f.pairing("p1", "alice", "phone", "watch")

@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"regexp"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/recodive/hansho/hub/internal/level"
@@ -61,6 +62,30 @@ type channelInput struct {
 	Audience     *store.Audience `json:"audience"`
 }
 
+// managedByHeader is how a sender says what it is: the provider sets it to "terraform" on every write.
+const managedByHeader = "X-Hansho-Managed-By"
+
+var managedByPattern = regexp.MustCompile(`^[a-z][a-z0-9-]{0,31}$`)
+
+// managedBy reads the sender's X-Hansho-Managed-By header into the By of a write: absent is "", which clears the mark.
+// It writes the 400 and returns false for a value that is not a short lowercase word.
+func managedBy(w http.ResponseWriter, r *http.Request) (store.By, bool) {
+	v := strings.TrimSpace(r.Header.Get(managedByHeader))
+	if v != "" && !managedByPattern.MatchString(v) {
+		writeFieldErr(w, http.StatusBadRequest, "invalid_request", managedByHeader, "must match [a-z][a-z0-9-]{0,31}")
+		return store.By{}, false
+	}
+	return store.By{ManagedBy: v}, true
+}
+
+// storeErr maps a failed catalog write: an object the admin may not touch is 409 managed, anything else is a 500.
+func storeErr(what string, err error) *apiError {
+	if errors.Is(err, store.ErrManaged) {
+		return &apiError{Status: http.StatusConflict, Code: "managed"}
+	}
+	return internalErr(what, err)
+}
+
 // PUT /api/v1/channels/{id}
 func (s *server) putChannel(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
@@ -76,7 +101,11 @@ func (s *server) putChannel(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, body, &req) {
 		return
 	}
-	c, e := s.saveChannel(id, req)
+	by, ok := managedBy(w, r)
+	if !ok {
+		return
+	}
+	c, e := s.saveChannel(id, req, by)
 	if e != nil {
 		s.fail(w, e)
 		return
@@ -86,7 +115,7 @@ func (s *server) putChannel(w http.ResponseWriter, r *http.Request) {
 
 // saveChannel validates a channel and stores it (creating or replacing it, and undeleting it). The caller has checked
 // that id matches channelIDPattern. It is the one place the API and the admin UI share the rules.
-func (s *server) saveChannel(id string, req channelInput) (store.Channel, *apiError) {
+func (s *server) saveChannel(id string, req channelInput, by store.By) (store.Channel, *apiError) {
 	switch {
 	case req.Name == "" || len(req.Name) > maxFieldLen:
 		return store.Channel{}, badField("name", "required, at most 256 bytes")
@@ -143,8 +172,8 @@ func (s *server) saveChannel(id string, req channelInput) (store.Channel, *apiEr
 	}
 	c := store.Channel{ID: id, Name: req.Name, DefaultLevel: req.DefaultLevel, MaxLevel: req.MaxLevel,
 		Sound: req.Sound, TemplateID: req.TemplateID, Thread: thread, ActionsJSON: actions, Audience: audience.Normalized()}
-	if err := s.Store.UpsertChannel(c); err != nil {
-		return store.Channel{}, internalErr("upsert channel failed", err)
+	if err := s.Store.UpsertChannel(c, by); err != nil {
+		return store.Channel{}, storeErr("upsert channel failed", err)
 	}
 	return c, nil
 }
@@ -179,7 +208,7 @@ func (s *server) listChannels(w http.ResponseWriter, _ *http.Request) {
 
 // DELETE /api/v1/channels/{id}
 func (s *server) deleteChannel(w http.ResponseWriter, r *http.Request) {
-	ok, err := s.Store.DeleteChannel(r.PathValue("id"), s.Now())
+	ok, err := s.Store.DeleteChannel(r.PathValue("id"), s.Now(), store.By{})
 	if err != nil {
 		s.internal(w, "delete channel failed", err)
 		return
@@ -209,7 +238,11 @@ func (s *server) putTemplate(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, body, &req) {
 		return
 	}
-	if e := s.saveTemplate(id, req.Version, req.Body); e != nil {
+	by, ok := managedBy(w, r)
+	if !ok {
+		return
+	}
+	if e := s.saveTemplate(id, req.Version, req.Body, by); e != nil {
 		s.fail(w, e)
 		return
 	}
@@ -237,7 +270,7 @@ func checkTemplate(body json.RawMessage) *apiError {
 
 // saveTemplate validates a template body and stores it as version. The caller has checked that id matches idPattern.
 // It is the one place the API and the admin UI share the rules, including "the version must increase".
-func (s *server) saveTemplate(id string, version int, body json.RawMessage) *apiError {
+func (s *server) saveTemplate(id string, version int, body json.RawMessage, by store.By) *apiError {
 	if version < 1 {
 		return badField("version", "must be a positive integer")
 	}
@@ -247,12 +280,12 @@ func (s *server) saveTemplate(id string, version int, body json.RawMessage) *api
 	if e := checkTemplate(body); e != nil {
 		return e
 	}
-	err := s.Store.PutTemplate(id, version, body)
+	err := s.Store.PutTemplate(id, version, body, by)
 	if errors.Is(err, store.ErrVersionConflict) {
 		return &apiError{Status: http.StatusConflict, Code: "version_conflict"}
 	}
 	if err != nil {
-		return internalErr("put template failed", err)
+		return storeErr("put template failed", err)
 	}
 	return nil
 }
@@ -295,7 +328,9 @@ func (s *server) getTemplate(w http.ResponseWriter, r *http.Request) {
 //
 // A template a live channel still names is refused with 409: deleting it would leave that channel pointing at nothing.
 func (s *server) deleteTemplate(w http.ResponseWriter, r *http.Request) {
-	s.deleteCatalog(w, r, "unknown_template", "delete template failed", s.Store.DeleteTemplate)
+	s.deleteCatalog(w, r, "unknown_template", "delete template failed", func(id string) (bool, error) {
+		return s.Store.DeleteTemplate(id, store.By{})
+	})
 }
 
 // deleteCatalog answers a template or sound deletion.
@@ -350,7 +385,9 @@ func (s *server) getSound(w http.ResponseWriter, r *http.Request) {
 
 // DELETE /api/v1/sounds/{id}; refused with 409 while a live channel names the sound.
 func (s *server) deleteSound(w http.ResponseWriter, r *http.Request) {
-	s.deleteCatalog(w, r, "unknown_sound", "delete sound failed", s.Store.DeleteSound)
+	s.deleteCatalog(w, r, "unknown_sound", "delete sound failed", func(id string) (bool, error) {
+		return s.Store.DeleteSound(id, store.By{})
+	})
 }
 
 var soundTypes = map[string]string{"audio/x-caf": ".caf", "audio/wav": ".wav", "audio/aiff": ".aiff"}
@@ -371,7 +408,11 @@ func (s *server) putSound(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	snd, e := s.saveSound(id, ct, data)
+	by, ok := managedBy(w, r)
+	if !ok {
+		return
+	}
+	snd, e := s.saveSound(id, ct, data, by)
 	if e != nil {
 		s.fail(w, e)
 		return
@@ -381,7 +422,7 @@ func (s *server) putSound(w http.ResponseWriter, r *http.Request) {
 
 // saveSound checks a sound's type and audio and stores it. ct is the media type, without parameters. The caller has
 // checked that id matches idPattern. It is the one place the API and the admin UI share the rules.
-func (s *server) saveSound(id, ct string, data []byte) (store.Sound, *apiError) {
+func (s *server) saveSound(id, ct string, data []byte, by store.By) (store.Sound, *apiError) {
 	ext, supported := soundTypes[ct]
 	switch {
 	case !supported:
@@ -409,8 +450,8 @@ func (s *server) saveSound(id, ct string, data []byte) (store.Sound, *apiError) 
 	}
 	sum := sha256.Sum256(data)
 	snd := store.Sound{ID: id, Filename: id + ext, ContentType: ct, Data: data, SHA256: hex.EncodeToString(sum[:])}
-	if err := s.Store.PutSound(snd); err != nil {
-		return store.Sound{}, internalErr("put sound failed", err)
+	if err := s.Store.PutSound(snd, by); err != nil {
+		return store.Sound{}, storeErr("put sound failed", err)
 	}
 	return snd, nil
 }
