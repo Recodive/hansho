@@ -104,6 +104,8 @@ curl -H "Authorization: Bearer $KEY" https://hub.example.com/api/v1/messages/msg
 
 ## Admin UI
 
+> **Preview.** A new admin UI (a Vue app, embedded in the hub as pre-compressed static files, no new Go dependency) is behind `HUB_ADMIN_SPA=true` and replaces the pages described below in a coming release. The JSON API it uses, `/admin/api`, is live whenever `HUB_ADMIN` is on, behind the same session, origin and CSRF checks. See [Develop](#develop).
+
 The admin UI lets someone without code do part of what the sender API does, in a browser: pair a person (a pair code with a QR code and a link), see who is paired and remove them, make or revoke API keys, make and change channels, groups and templates, upload and delete sounds, see the feeds your software has published, send a test message, and see the settings in effect. It is built into the hub: server-rendered pages under `/admin`, no external requests, and it works without JavaScript (JavaScript only adds the copy buttons and updates the explanation under a level when you change it).
 
 Turn it on with two settings and open `https://<your hub>/admin`:
@@ -356,3 +358,13 @@ raw 32-byte Ed25519 key, `fingerprint` its hex sha256). The same object is the
 
     go test ./... -count=1 && go vet ./...
     docker build -t hansho-hub .
+
+The admin UI is a Nuxt app in `admin-ui/` (Node 24, `npm install -g pnpm@12.21.0`). `go build` and `go test` never need it: without a build the hub serves a 503 text at `/admin/` and the JSON API keeps working.
+
+    cd admin-ui && pnpm install
+    sh scripts/dev-hub.sh      # a dev hub on 127.0.0.1:8090, password correct-horse-battery
+    pnpm dev                   # http://localhost:3000/admin/ with HMR, proxies /admin/api to the hub
+    sh scripts/dev-hub.sh --built   # the real build served by the hub itself, with the real CSP, at http://localhost:8090/admin/
+    pnpm test && pnpm typecheck && pnpm generate && pnpm size && pnpm e2e
+
+`pnpm hub` then `go build ./cmd/hub` makes a real binary. `pnpm dev` does not apply the hub's CSP, and Safari drops the `Secure` cookie on plain `http://localhost`: use Chrome or Firefox. `pnpm size` fails over the footprint budget (whole app 350 KB brotli, initial load 100 KB, under 1 MiB added to the binary, binary at most 16 MiB). `pnpm e2e` needs `pnpm exec playwright install chromium` once; it builds the hub itself and runs against it.

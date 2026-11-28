@@ -39,10 +39,49 @@ jobs:
       - run: go vet ./...
       - run: go test ./... -count=1 -race
 
+  # The admin UI (hub/admin-ui): unit tests, types, the footprint budget of docs/admin-nuxt.md 1.6, the real build under the real CSP.
+  admin:
+    name: Admin UI
+    runs-on: ubuntu-latest
+    env:
+      NUXT_TELEMETRY_DISABLED: "1"
+    defaults:
+      run:
+        working-directory: hub/admin-ui
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: hub/go.mod
+          cache-dependency-path: hub/go.sum
+          cache: false
+      - run: npm install -g pnpm@12.21.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm typecheck
+      - run: pnpm generate
+      - name: Footprint budget (B1-B4, CGO_ENABLED=0, renderer not in the entry chunk)
+        run: pnpm size
+      - name: Source rules
+        run: |
+          test -z "$(grep -rn 'v-html=' app)"
+          test -z "$(grep -rnE "from '(~|\.{1,2}/[^']*)'" app/template | grep -vE "from '\.{1,2}/[^']*\.(ts|vue)'")"
+          test -z "$(grep -rnE '<(ScrollArea|Select|Combobox)[A-Za-z]*[ >/]|<Viewport[ >/]' app)"
+          test -z "$(grep -rnE '@keyframes [A-Za-z]' app/assets)"
+      - run: sh scripts/to-hub.sh
+      - name: The built UI under the real checks
+        working-directory: hub
+        run: go test -run TestAdminBuiltUI -count=1 ./internal/api
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm e2e
+
   # Pull requests and main build the image as a check with read-only permissions; a release tag publishes it in the job below.
   image:
     name: Image
-    needs: test
+    needs: [test, admin]
     if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     steps:
@@ -59,7 +98,7 @@ jobs:
 
   publish:
     name: Publish
-    needs: test
+    needs: [test, admin]
     if: ${{ startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     permissions:
