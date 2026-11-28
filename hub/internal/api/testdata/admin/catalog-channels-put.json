@@ -1,0 +1,23 @@
+{
+  "actions": [
+    {
+      "ack": false,
+      "id": "x",
+      "kind": "custom",
+      "title": "X"
+    }
+  ],
+  "audience": {
+    "groups": [],
+    "mode": "everyone",
+    "users": []
+  },
+  "default_level": "active",
+  "id": "api-set",
+  "managed_by": "",
+  "max_level": "critical",
+  "name": "Api renamed",
+  "sound": "",
+  "template_id": "",
+  "thread": ""
+}

@@ -1,0 +1,7 @@
+{
+  "error": "invalid_request",
+  "fields": {
+    "file": "This is not a CAF, WAV or AIFF file. Convert it first, for example in a sound editor."
+  },
+  "message": "The sound was not saved."
+}

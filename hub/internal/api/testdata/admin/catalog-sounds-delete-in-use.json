@@ -1,0 +1,11 @@
+{
+  "error": "in_use",
+  "message": "Channels still use this sound.",
+  "used_by": [
+    {
+      "id": "ring",
+      "kind": "channel",
+      "name": "Ringing"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "body": {
+    "children": [
+      {
+        "style": "headline",
+        "text": "{{title}}",
+        "type": "text"
+      }
+    ],
+    "type": "vstack"
+  },
+  "id": "status",
+  "managed_by": "",
+  "nodes": 2,
+  "used_by": [],
+  "version": 1
+}

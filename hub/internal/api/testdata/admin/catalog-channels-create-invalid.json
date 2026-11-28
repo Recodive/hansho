@@ -1,0 +1,8 @@
+{
+  "error": "invalid_request",
+  "fields": {
+    "audience": "Pick at least one person or group, or choose Everyone.",
+    "id": "Use letters, numbers, dots, dashes and underscores only, starting with a letter or number, at most 64 characters."
+  },
+  "message": "The channel was not saved."
+}

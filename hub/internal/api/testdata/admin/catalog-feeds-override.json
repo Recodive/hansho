@@ -1,0 +1,34 @@
+{
+  "channel": "",
+  "effective": {
+    "audience": {
+      "groups": [],
+      "mode": "only",
+      "users": [
+        "alice"
+      ]
+    },
+    "audience_from": "admin",
+    "template_id": "ops",
+    "title": "Ops news"
+  },
+  "external_user_id": "",
+  "id": "news",
+  "override": {
+    "audience": {
+      "groups": [],
+      "mode": "only",
+      "users": [
+        "alice"
+      ]
+    },
+    "template_id": "ops",
+    "title": "Ops news"
+  },
+  "published": {
+    "audience": null,
+    "template_id": "status",
+    "title": "News"
+  },
+  "updated_at": "2023-11-14T22:13:20Z"
+}

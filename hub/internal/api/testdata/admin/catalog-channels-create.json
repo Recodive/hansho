@@ -1,0 +1,29 @@
+{
+  "actions": [
+    {
+      "ack": true,
+      "id": "ack",
+      "kind": "",
+      "title": "Acknowledge",
+      "url": ""
+    }
+  ],
+  "audience": {
+    "groups": [
+      "oncall"
+    ],
+    "mode": "only",
+    "users": [
+      "alex",
+      "bob"
+    ]
+  },
+  "default_level": "active",
+  "id": "alerts",
+  "managed_by": "",
+  "max_level": "critical",
+  "name": "Alerts",
+  "sound": "",
+  "template_id": "",
+  "thread": ""
+}

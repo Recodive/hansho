@@ -1,0 +1,50 @@
+{
+  "feeds": [
+    {
+      "channel": "",
+      "effective": {
+        "audience": {
+          "groups": [],
+          "mode": "only",
+          "users": [
+            "alice"
+          ]
+        },
+        "audience_from": "person",
+        "template_id": "",
+        "title": ""
+      },
+      "external_user_id": "alice",
+      "id": "mine",
+      "override": null,
+      "published": {
+        "audience": null,
+        "template_id": "",
+        "title": ""
+      },
+      "updated_at": "2023-11-14T22:13:20Z"
+    },
+    {
+      "channel": "",
+      "effective": {
+        "audience": {
+          "groups": [],
+          "mode": "everyone",
+          "users": []
+        },
+        "audience_from": "everyone",
+        "template_id": "status",
+        "title": "News"
+      },
+      "external_user_id": "",
+      "id": "news",
+      "override": null,
+      "published": {
+        "audience": null,
+        "template_id": "status",
+        "title": "News"
+      },
+      "updated_at": "2023-11-14T22:13:20Z"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "error": "invalid_template",
+  "fields": {
+    "body.type": "body.type: unknown component nope"
+  },
+  "message": "The template was not saved."
+}

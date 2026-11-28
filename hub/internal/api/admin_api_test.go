@@ -425,7 +425,7 @@ func TestAdminAPIWritesNeedCSRF(t *testing.T) {
 	apiErr(t, nocookie.do("PUT", "/admin/api/sounds/x", big, nil), 401, "signed_out")
 	apiErr(t, b.do("PUT", "/admin/api/sounds/x", big, map[string]string{"Origin": "https://evil.example"}), 403, "bad_origin")
 	apiErr(t, b.do("PUT", "/admin/api/sounds/x", big, map[string]string{"X-CSRF-Token": "no"}), 403, "bad_csrf")
-	apiErr(t, b.do("PUT", "/admin/api/sounds/x", "{}", nil), 404, "not_found")
+	apiErr(t, b.do("PUT", "/admin/api/sounds/x", "{}", nil), 415, "unsupported_media_type") // a real route now: it wants multipart
 }
 
 func TestAdminAPIShell(t *testing.T) {
