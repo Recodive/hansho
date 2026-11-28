@@ -91,6 +91,29 @@ func TestAdminWritesRefusedOnMarkedRows(t *testing.T) {
 	}
 }
 
+// A channel a sender marked and then deleted is free for the admin to create again, and the mark goes.
+func TestAdminRecreatesSenderDeletedChannel(t *testing.T) {
+	st := openTest(t)
+	marked(t, st)
+	if ok, err := st.DeleteChannel("ops", t0, By{ManagedBy: "terraform"}); !ok || err != nil {
+		t.Fatal(ok, err)
+	}
+	if err := st.UpsertChannel(Channel{ID: "ops", Name: "Mine", DefaultLevel: "active", MaxLevel: "page"}, ByAdmin); err != nil {
+		t.Fatal(err)
+	}
+	c, _ := st.GetChannel("ops")
+	if c.Name != "Mine" || c.ManagedBy != "" || !c.DeletedAt.IsZero() {
+		t.Errorf("recreated channel: %+v", c)
+	}
+	// A live marked channel is still refused.
+	if err := st.UpsertChannel(Channel{ID: "ops", Name: "Theirs", DefaultLevel: "active", MaxLevel: "page"}, By{ManagedBy: "terraform"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.UpsertChannel(Channel{ID: "ops", Name: "X", DefaultLevel: "active", MaxLevel: "page"}, ByAdmin); !errors.Is(err, ErrManaged) {
+		t.Errorf("live marked channel: %v", err)
+	}
+}
+
 func TestClearManagedByUnknownTablePanics(t *testing.T) {
 	defer func() {
 		if recover() == nil {

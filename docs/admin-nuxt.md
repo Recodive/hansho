@@ -128,7 +128,7 @@ export default defineNuxtConfig({
 Measured with Nuxt 4.6.4 and reka-ui 2.11, using a scratch SPA with a reka Dialog:
 - With `entryImportMap: false` and `spaLoadingTemplate: false`, the generated `index.html` has exactly one inline executable script, `window.__NUXT__={};window.__NUXT__.config={...}`, at the end of `body`.
 - Moved to a classic `<script src>` file, the app mounted in headless Chrome under `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'`.
-- That works because the module entry is deferred, so the classic script runs first. `TestAdminBuiltUI` asserts the order (6.1 #4).
+- That works because the module entry is deferred by nature, so the classic script runs first. `TestAdminBuiltUI` asserts the kinds, not the document order: the boot script is classic (no `type`, `async` or `defer`) and the module entry is not `async` (6.1 #4).
 - `<script type="application/json" id="__NUXT_DATA__">` is not executable and stays.
 - Measured by WP5 with `pnpm dev` (Nuxt 4.7.0) against a stand-in upstream on 127.0.0.1:8090: the `nitro.devProxy` key is matched against the full request path, `app.baseURL` included. `/admin/api/session` reaches the upstream unchanged, with `Host: localhost:3000`, so the key stays `/admin/api` as configured.
 
@@ -837,7 +837,7 @@ The provider tests (`fakehub_test.go`, `provider_test.go`) must assert three thi
    - no inline executable script, no `<style>`, no `style=` and no `on*=`;
    - no external URL;
    - every `src` and `href` resolving to a file in the FS, or starting with `/_hub/` or being `/favicon.ico`;
-   - the `boot.*.js` script before the module entry in document order, and every `boot.*.js` it names present in the FS;
+   - the `boot.*.js` script is a classic script (no `type=module`, `async` or `defer`), the module entry has no `async`, and both are present in the FS;
    - every `url()` in the CSS resolving to a file in the FS or under `/_hub/`.
 
 **Sign-in**

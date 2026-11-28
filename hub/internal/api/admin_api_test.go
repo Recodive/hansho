@@ -277,6 +277,24 @@ func TestAdminAPISessionChecks(t *testing.T) {
 	}
 }
 
+// Parallel wrong passwords cannot slip past the lock: the try is counted before the slow check.
+func TestAdminAPILoginParallelLockout(t *testing.T) {
+	e := newAPIEnv(t, testUI)
+	b := e.apiBrowser()
+	const n = 60
+	codes := make(chan int, n)
+	for i := 0; i < n; i++ {
+		go func() { codes <- b.do("POST", "/admin/api/login", map[string]string{"password": "wrong"}, nil).Code }()
+	}
+	got := map[int]int{}
+	for i := 0; i < n; i++ {
+		got[<-codes]++
+	}
+	if got[401] > adminFreeTries || got[401]+got[429] != n {
+		t.Errorf("want at most %d x 401 and the rest 429, got %v", adminFreeTries, got)
+	}
+}
+
 func TestAdminAPILoginLockout(t *testing.T) {
 	e := newAPIEnv(t, testUI)
 	b := e.apiBrowser()
@@ -490,6 +508,8 @@ func TestAdminAPIHTMLAdminStays(t *testing.T) {
 var (
 	inlineScript = regexp.MustCompile(`(?s)<script\b([^>]*)>`)
 	attrRef      = regexp.MustCompile(`\b(?:src|href)="([^"]*)"`)
+	scriptSrc    = regexp.MustCompile(`\bsrc="([^"]*)"`)
+	bootSrc      = regexp.MustCompile(`/boot\.[^/]*\.js$`)
 	cssURL       = regexp.MustCompile(`url\(\s*["']?([^)"']*)`)
 )
 
@@ -539,9 +559,30 @@ func TestAdminBuiltUI(t *testing.T) {
 			t.Errorf("reference %q is external or missing", m[1])
 		}
 	}
-	boot, entry := strings.Index(html, "boot."), strings.Index(html, `type="module"`)
-	if boot < 0 || entry < 0 || boot > entry {
-		t.Errorf("boot script must come before the module entry (boot %d, entry %d)", boot, entry)
+	// The invariant that makes the boot file run first is not document order but the script kinds: the boot script is a
+	// classic script (runs when parsed), the module entry is deferred by nature and must not be async.
+	var boots, entries int
+	for _, m := range inlineScript.FindAllStringSubmatch(html, -1) {
+		attrs := m[1]
+		src := scriptSrc.FindStringSubmatch(attrs)
+		switch {
+		case src != nil && bootSrc.MatchString(src[1]):
+			boots++
+			if strings.Contains(attrs, "type=") || strings.Contains(attrs, "async") || strings.Contains(attrs, "defer") {
+				t.Errorf("boot script must be classic (no type, async or defer): %s", m[0])
+			}
+		case src != nil && strings.Contains(attrs, `type="module"`):
+			entries++
+			if strings.Contains(attrs, "async") {
+				t.Errorf("module entry must not be async: %s", m[0])
+			}
+			if !exists(src[1]) {
+				t.Errorf("module entry %q is missing", src[1])
+			}
+		}
+	}
+	if boots != 1 || entries < 1 {
+		t.Errorf("want one classic boot script and a module entry, got %d and %d", boots, entries)
 	}
 	css, _ := fs.Glob(dist, "_nuxt/*.css.gz")
 	for _, f := range css {

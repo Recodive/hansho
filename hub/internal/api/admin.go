@@ -277,7 +277,7 @@ func (s *server) adminSession(r *http.Request) (csrf string, ok bool) {
 	return s.adminMAC("csrf", payload), true
 }
 
-// adminLimiter counts wrong passwords per client address, in memory (a restart forgets them). The zero value works.
+// adminLimiter counts sign-in attempts per client address (a correct password clears them), in memory (a restart forgets them). The zero value works.
 type adminLimiter struct {
 	mu sync.Mutex
 	m  map[string]*adminTries
@@ -288,7 +288,8 @@ type adminTries struct {
 	until, last time.Time
 }
 
-// wait is how long sign-in is refused for this client, 0 when it may try.
+// wait is how long sign-in is refused for this client, 0 when it may try. It only looks (a cheap early refusal);
+// begin is the real gate.
 func (l *adminLimiter) wait(client string, now time.Time) time.Duration {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -298,9 +299,15 @@ func (l *adminLimiter) wait(client string, now time.Time) time.Duration {
 	return 0
 }
 
-func (l *adminLimiter) fail(client string, now time.Time) {
+// begin is the gate of one sign-in attempt: it returns how long sign-in is refused for this client (0 when it may
+// try). When it may, the attempt is counted right here under the lock, before the slow password check, so parallel
+// guesses cannot all slip through one lock; a correct password then clears the record (clear).
+func (l *adminLimiter) begin(client string, now time.Time) time.Duration {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	if t := l.m[client]; t != nil && now.Before(t.until) {
+		return t.until.Sub(now)
+	}
 	if l.m == nil {
 		l.m = map[string]*adminTries{}
 	}
@@ -323,6 +330,7 @@ func (l *adminLimiter) fail(client string, now time.Time) {
 	if t.fails >= adminFreeTries {
 		t.until = now.Add(min(adminLockBase<<min(t.fails-adminFreeTries, 10), adminLockMax))
 	}
+	return 0
 }
 
 func (l *adminLimiter) clear(client string) {
@@ -392,13 +400,12 @@ func lc(s string) string {
 
 func (s *server) adminLogin(w http.ResponseWriter, r *http.Request, _ string) {
 	client, now := adminClient(r), s.Now()
-	if d := s.adminLimit.wait(client, now); d > 0 {
+	if d := s.adminLimit.begin(client, now); d > 0 {
 		w.Header().Set("Retry-After", strconv.Itoa(adminSeconds(d)))
 		s.adminRender(w, http.StatusTooManyRequests, "login", "", "Sign in", "", "Too many wrong passwords. Try again in "+adminWaitText(d)+".")
 		return
 	}
 	if !s.adminPasswordOK(r.PostForm.Get("password")) {
-		s.adminLimit.fail(client, now)
 		s.log.Warn("admin: sign-in failed", "client", client)
 		s.adminRender(w, http.StatusUnauthorized, "login", "", "Sign in", "", "That password is not right.")
 		return

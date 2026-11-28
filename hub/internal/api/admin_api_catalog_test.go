@@ -316,6 +316,25 @@ func TestAdminAPISounds(t *testing.T) {
 	apiErr(t, b.do("DELETE", "/admin/api/sounds/hostile", nil, nil), 404, "not_found")
 }
 
+// A channel a sender marked and deleted can be created again from the admin.
+func TestAdminAPIRecreateSenderDeletedChannel(t *testing.T) {
+	e, b := catalogEnv(t)
+	if c := e.apiAs("terraform", "PUT", "/api/v1/channels/ops", map[string]any{"name": "Ops", "default_level": "active", "max_level": "critical", "audience": everyone}); c != 200 {
+		t.Fatal(c)
+	}
+	if c := e.apiAs("terraform", "DELETE", "/api/v1/channels/ops", nil); c != 200 && c != 204 {
+		t.Fatal(c)
+	}
+	create := chBody("Mine", everyone)
+	create["id"] = "ops"
+	if w := b.do("POST", "/admin/api/channels", create, nil); w.Code != 201 {
+		t.Fatalf("create after the sender deleted it: %d %s", w.Code, w.Body)
+	}
+	if got, _ := e.st.GetChannel("ops"); got.Name != "Mine" || got.ManagedBy != "" || !got.DeletedAt.IsZero() {
+		t.Errorf("channel: %+v", got)
+	}
+}
+
 // Behaviour 37 (the API half): a marked object is read-only until taken over, on all four kinds.
 func TestAdminAPIManagedAndTakeOver(t *testing.T) {
 	e, b := catalogEnv(t)

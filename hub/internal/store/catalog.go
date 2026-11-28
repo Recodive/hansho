@@ -122,16 +122,17 @@ func scanChannel(sc interface{ Scan(...any) error }) (Channel, error) {
 	return c, nil
 }
 
-// UpsertChannel creates or replaces a channel and undeletes it. ErrManaged when by is the admin and the channel is marked.
+// UpsertChannel creates or replaces a channel and undeletes it. ErrManaged when by is the admin and the live channel is
+// marked; the mark of a deleted channel does not count, and an admin write clears it.
 func (s *Store) UpsertChannel(c Channel, by By) error {
 	if c.ActionsJSON == "" {
 		c.ActionsJSON = "[]"
 	}
-	_, err := s.write(by, "channels", "", c.ID, `INSERT INTO channels(`+channelCols+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)
+	_, err := s.write(by, "channels", liveChannel, c.ID, `INSERT INTO channels(`+channelCols+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)
 		ON CONFLICT(id) DO UPDATE SET name = excluded.name, default_level = excluded.default_level,
 		max_level = excluded.max_level, sound = excluded.sound, template_id = excluded.template_id,
 		thread = excluded.thread, actions_json = excluded.actions_json, audience_json = excluded.audience_json, deleted_at = NULL,
-		managed_by = excluded.managed_by`+guard+`channels.managed_by = ''`,
+		managed_by = excluded.managed_by`+guard+`channels.managed_by = '' OR channels.deleted_at IS NOT NULL`,
 		c.ID, c.Name, c.DefaultLevel, c.MaxLevel, c.Sound, c.TemplateID, c.Thread, c.ActionsJSON, c.Audience.encode(), by.mark(), by.Admin)
 	return err
 }

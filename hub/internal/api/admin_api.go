@@ -186,8 +186,12 @@ func (s *server) adminAPILogin(w http.ResponseWriter, r *http.Request, _ string)
 	if !adminDecode(w, r, adminMaxLogin, &in) {
 		return
 	}
+	if d := s.adminLimit.begin(client, now); d > 0 { // counts the try under the lock, before the slow check
+		w.Header().Set("Retry-After", strconv.Itoa(adminSeconds(d)))
+		adminError(w, http.StatusTooManyRequests, "locked", "Try again in "+adminWaitText(d)+".", map[string]any{"retry_after": adminSeconds(d)})
+		return
+	}
 	if pw, ok := in.Password.(string); !ok || pw == "" || !s.adminPasswordOK(pw) {
-		s.adminLimit.fail(client, now)
 		s.log.Warn("admin: sign-in failed", "client", client)
 		adminError(w, http.StatusUnauthorized, "wrong_password", "That password is not right.", nil)
 		return
