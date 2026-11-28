@@ -16,7 +16,7 @@ can agree on the approach before you spend time on it.
 ## Licensing of contributions
 
 Contributions to `hub/` are licensed under AGPL-3.0 and contributions to `sdk/` under MIT, the licenses of those
-directories. By opening a pull request you confirm that you wrote the change or have the right to submit it under
+directories. Contributions to `hub/admin-ui/app/template/` are licensed under MIT, like `sdk/`. By opening a pull request you confirm that you wrote the change or have the right to submit it under
 that license.
 
 ## Releases

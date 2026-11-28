@@ -64,7 +64,7 @@ hub/
         AudiencePicker.vue ActionRows.vue QrCode.vue LevelSelect.vue
       template/                     # SHARED RENDERER, MIT, owned here, copied by [private] web (section 5)
         LICENSE                     # MIT; symbols.ts keeps its ISC Lucide header
-        template.ts symbols.ts examples.ts aiPrompt.ts
+        template.ts timerFormat.ts symbols.ts examples.ts aiPrompt.ts
         TplNode.vue TplCard.vue TplSurface.vue TplPhone.vue MarkIcon.vue
         template.test.ts            # node:test; reads the hub's template fixtures (5)
         README.md                   # "owned here, MIT; web copies it with sync-template-fixtures.sh"
@@ -777,7 +777,7 @@ The provider tests (`fakehub_test.go`, `provider_test.go`) must assert three thi
 - The owner confirms the publication (IP) and the licence when merging WP8 (8).
 
 **Contents of the shared folder** (as it exists today in `[private] web/`)
-- From `web/app/utils/`: `template.ts` (validator, binder, `formatTimer`, `componentReference`; there is no separate `timerFormat.ts`), `symbols.ts`, `templateExamples.ts` (renamed `examples.ts`) and `aiPrompt.ts`.
+- From `web/app/utils/`: `template.ts` (validator, binder, `componentReference`), and `timerFormat.ts` (`formatTimer`, which `TplNode` imports; it is a separate file today), `symbols.ts`, `templateExamples.ts` (renamed `examples.ts`) and `aiPrompt.ts`.
 - From `web/app/components/template/`: `TplNode.vue`, `TplCard.vue`, `TplSurface.vue` and `TplPhone.vue`.
 - From `web/app/components/`: `MarkIcon.vue`. The website's `FlowDiagram`, `LiveMock` and `PhoneLock` use it too, so web imports it from `~/template/MarkIcon.vue` afterwards (WP12).
 - Nothing else. The web-only `highlight.ts`, `snippets.ts`, `sdks.ts`, `strike.ts`, `levels.ts` and `nav.ts` stay in web (1.6).
