@@ -44,6 +44,8 @@ onMounted(() => {
 })
 onBeforeUnmount(() => { off(); clearInterval(tick) })
 
+const EMPTY = 'Write or paste the template first.'
+const empty = computed(() => !text.value.trim())
 const checked = computed(() => check(text.value))
 const sample = computed<{ ok: true, value: unknown } | { ok: false }>(() => {
   try { return { ok: true, value: JSON.parse(data.value.trim() || '{}') } }
@@ -53,7 +55,7 @@ const fresh = computed<BoundTemplate | null>(() => (!checked.value.error && samp
 const lastValid = shallowRef<BoundTemplate | null>(null)
 watch(fresh, (b) => { if (b) lastValid.value = b }, { immediate: true })
 const shown = computed(() => fresh.value ?? lastValid.value)
-const problem = computed(() => checked.value.error && (checked.value.error.path ? checked.value.error.path + ': ' : '') + checked.value.error.msg)
+const problem = computed(() => empty.value ? EMPTY : checked.value.error && (checked.value.error.path ? checked.value.error.path + ': ' : '') + checked.value.error.msg)
 const prompt = computed(() => aiPrompt({ template: text.value, data: data.value, error: problem.value || undefined, example: first }))
 
 function useStarter() {
@@ -76,6 +78,7 @@ function discard() {
 async function save(over?: number) {
   formError.value = ''
   fieldErrors.value = {}
+  if (empty.value) { formError.value = EMPTY; return }
   let body: Record<string, unknown>
   try { body = bodyOf(text.value) }
   catch (e) {
@@ -165,7 +168,7 @@ async function loadTheirs() {
           <div class="field">
             <label for="body">The template</label>
             <p id="body-hint" class="hint">The JSON of the template. It is not saved until you press Save.</p>
-            <textarea id="body" v-model="text" class="code" rows="22" spellcheck="false" autocomplete="off" aria-describedby="body-hint body-status" :aria-invalid="checked.error ? 'true' : undefined" />
+            <textarea id="body" v-model="text" class="code" rows="22" spellcheck="false" autocomplete="off" aria-describedby="body-hint body-status" :aria-invalid="checked.error || empty ? 'true' : undefined" />
           </div>
         </TabsContent>
         <TabsContent value="data">
@@ -177,8 +180,8 @@ async function loadTheirs() {
           </div>
         </TabsContent>
       </TabsRoot>
-      <p id="body-status" role="status" :class="checked.error ? 'field-error' : 'ok'">
-        <template v-if="checked.error">The template is not valid. First problem: <code>{{ problem }}</code></template>
+      <p id="body-status" role="status" :class="checked.error || empty ? 'field-error' : 'ok'">
+        <template v-if="checked.error || empty">The template is not valid. First problem: <code>{{ problem }}</code></template>
         <template v-else>This template is valid ({{ checked.nodes }} {{ checked.nodes === 1 ? 'part' : 'parts' }}). It is not saved yet.</template>
       </p>
 

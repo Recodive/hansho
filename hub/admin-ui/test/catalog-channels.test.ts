@@ -92,7 +92,8 @@ describe('channel form', () => {
     const w = await mountSuspended(Edit, { route: '/channels/api-set' })
     await w.find('form').trigger('submit')
     await flushPromises()
-    expect((api.writes()[0]!.body as { actions: unknown[] }).actions).toEqual([{ ack: false, id: 'x', kind: 'custom', title: 'X', url: '' }])
+    expect((w.find('#a0_url').element as HTMLInputElement).value).toBe('')
+    expect((api.writes()[0]!.body as { actions: unknown[] }).actions).toEqual([{ ack: false, id: 'x', kind: 'custom', title: 'X' }])
   })
   it('creates with the id, and shows the field errors of the hub', async () => {
     const api = mockApi({ ...sidecars, 'POST /admin/api/channels': fail(400, invalid) })

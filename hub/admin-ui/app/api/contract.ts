@@ -43,7 +43,7 @@ export interface CreateKeyRequest { name: string }
 export interface CreateKeyResponse { key: ApiKey; secret: string }
 
 // 2.5 channels
-export interface ChannelAction { id: string; title: string; kind: string; url: string; ack: boolean; [other: string]: unknown }
+export interface ChannelAction { id: string; title: string; kind?: string; url?: string; ack?: boolean; [other: string]: unknown }
 export interface Channel {
   id: string; name: string; default_level: Level; max_level: Level; sound: string; template_id: string; thread: string
   actions: ChannelAction[]; audience: Audience; managed_by: string

@@ -52,6 +52,15 @@ describe('draft', () => {
 })
 
 describe('TemplateEditor', () => {
+  it('asks for a template when the text is empty or only whitespace, in the status and on Save', async () => {
+    const w = await mountSuspended(TemplateEditor)
+    await setText(w, ' \n\t ')
+    expect(w.find('#body-status').text()).toContain('Write or paste the template first.')
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(w.find('[role=alert]').text()).toBe('Write or paste the template first.')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
   it('shows a valid starter with a live check and a preview', async () => {
     const w = await mountSuspended(TemplateEditor)
     expect(w.find('#body-status').text()).toContain('This template is valid')

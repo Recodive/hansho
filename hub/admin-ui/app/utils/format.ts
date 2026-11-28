@@ -65,8 +65,8 @@ export function curlPut(path: string, body: unknown, base = globalThis.location?
   return { curl, body: json }
 }
 
-/** A button row is blank when it has no id, label or link, whatever its ack. */
-export const blankAction = (a: Pick<ChannelAction, 'id' | 'title' | 'url'>) => !a.id.trim() && !a.title.trim() && !a.url.trim()
+/** A button row is blank when it has no id, label or link, whatever its ack. A sender may have stored an action without a url. */
+export const blankAction = (a: Pick<ChannelAction, 'id' | 'title' | 'url'>) => !a.id.trim() && !a.title.trim() && !(a.url ?? '').trim()
 
 /** Drops blank rows before sending. index[i] is the visible row that became actions[i], so a field error maps back to its row. */
 export function dropBlankActions(rows: ChannelAction[]): { actions: ChannelAction[]; index: number[] } {

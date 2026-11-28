@@ -26,8 +26,7 @@ const form = reactive({
 function fill(c: Channel) {
   Object.assign(form, {
     id: c.id, name: c.name, default_level: c.default_level, max_level: c.max_level, sound: c.sound, template_id: c.template_id, thread: c.thread,
-    // An action stored without some keys (a sender wrote it) still gets a full row to edit.
-    actions: c.actions.map(a => Object.assign({ kind: '', url: '', ack: false }, a) as ChannelAction),
+    actions: c.actions.map(a => ({ ...a })),
     audience: { mode: c.audience.mode, users: [...c.audience.users], groups: [...c.audience.groups] },
   })
 }

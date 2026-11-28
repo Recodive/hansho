@@ -28,13 +28,10 @@ import groupsTrimmed from '../../../internal/api/testdata/admin/catalog-groups-c
 import soundsReplace from '../../../internal/api/testdata/admin/catalog-sounds-replace.json'
 import feedsInvalid from '../../../internal/api/testdata/admin/catalog-feeds-override-invalid.json'
 
-// A sender may store an action without some keys (the golden does), and the hub passes the stored array through unchanged.
-type StoredChannel = Omit<Channel, 'actions'> & { actions: Partial<ChannelAction>[] }
-
-golden<{ channels: StoredChannel[] }>()(channelsList)
-golden<StoredChannel>()(channelsCreate)
+golden<{ channels: Channel[] }>()(channelsList)
+golden<Channel>()(channelsCreate)
 golden<ApiErrorBody>()(channelsCreateAction)
-golden<StoredChannel>()(channelsPut)
+golden<Channel>()(channelsPut)
 golden<ApiErrorBody>()(channelsInvalid)
 golden<Group>()(groupsGet)
 golden<Group>()(groupsCreate)

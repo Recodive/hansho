@@ -49,16 +49,16 @@ const err = (i: number, k: string) => byRow.value[i]?.[k]
       </FormField>
       <FormField :id="`a${i}_kind`" label="What it does" :error="err(i, 'kind')">
         <template #default="s">
-          <select v-bind="s" :value="row.kind" @change="patch(i, { kind: ($event.target as HTMLSelectElement).value })">
+          <select v-bind="s" :value="row.kind ?? ''" @change="patch(i, { kind: ($event.target as HTMLSelectElement).value })">
             <option v-for="k in KINDS" :key="k.value" :value="k.value">{{ k.label }}</option>
-            <option v-if="!KINDS.some(k => k.value === row.kind)" :value="row.kind">{{ row.kind }}</option>
+            <option v-if="row.kind && !KINDS.some(k => k.value === row.kind)" :value="row.kind">{{ row.kind }}</option>
           </select>
         </template>
       </FormField>
       <FormField :id="`a${i}_url`" label="Link" :hint="URL_HINT" :error="err(i, 'url')">
-        <template #default="s"><input v-bind="s" type="text" :value="row.url" autocomplete="off" spellcheck="false" @input="patch(i, { url: ($event.target as HTMLInputElement).value })"></template>
+        <template #default="s"><input v-bind="s" type="text" :value="row.url ?? ''" autocomplete="off" spellcheck="false" @input="patch(i, { url: ($event.target as HTMLInputElement).value })"></template>
       </FormField>
-      <label class="opt"><input type="checkbox" :checked="row.ack" @change="patch(i, { ack: ($event.target as HTMLInputElement).checked })"> Pressing it acknowledges the message (this stops a page from repeating)</label>
+      <label class="opt"><input type="checkbox" :checked="!!row.ack" @change="patch(i, { ack: ($event.target as HTMLInputElement).checked })"> Pressing it acknowledges the message (this stops a page from repeating)</label>
       <div><button type="button" class="btn danger" @click="remove(i)">Remove button {{ i + 1 }}</button></div>
     </div>
     <div v-if="rows.length < MAX"><button type="button" class="btn ghost" @click="add">Add a button</button></div>
