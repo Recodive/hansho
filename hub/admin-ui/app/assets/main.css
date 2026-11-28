@@ -1,0 +1,152 @@
+/* The hub admin. Tokens (both themes) and base rules come from the website's main.css, and the form, callout, badge, table and
+   button rules from the old admin.css. Nothing of the marketing side. Flat fields, 2px keylines, near-square corners, no gradients.
+   Font faces point only at the hub's own routes (/_hub/). No @keyframes. */
+@font-face{font-family:"Big Shoulders Display";font-weight:800;font-style:normal;font-display:swap;src:url("/_hub/display.woff2") format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-style:normal;font-display:swap;src:url("/_hub/body.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-style:normal;font-display:swap;src:url("/_hub/body-700.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Big Shoulders Fallback";font-weight:800;src:local("Arial Narrow Bold"),local("ArialNarrow-Bold");size-adjust:78.4%;ascent-override:125.5%;descent-override:27.2%;line-gap-override:0%}
+@font-face{font-family:"Atkinson Fallback";font-weight:400;src:local("Arial"),local("ArialMT");size-adjust:98.5%;ascent-override:96.4%;descent-override:29.4%;line-gap-override:0%}
+@font-face{font-family:"Atkinson Fallback";font-weight:700;src:local("Arial Bold"),local("Arial-BoldMT");size-adjust:99.8%;ascent-override:95.2%;descent-override:29.1%;line-gap-override:0%}
+
+/* Dark is the default set; the light set follows prefers-color-scheme. .keep-dark pins the dark values under anything drawn as an iOS screen. */
+:root,.keep-dark{
+  --sumi:#14141A;--sumi-2:#1D1D26;--sumi-3:#25252F;--line:#34343F;--ash:#EDE9E1;--ash-dim:#B5B0A6;
+  --hi:#E0442A;--hi-hover:#F0583E;--hi-text:#F0583E;--hi-ink:#0B0B10;--ai:#2B4C86;--ai-deep:#1A2C4F;--bronze:#B88A3E;--ok:#5FBF7F;
+  --on-ai-dim:#CFCAC0;--band-rule:transparent;--band-edge:transparent;
+  --tk-k:#8FA7D9;--tk-s:#D9B26F;--tk-n:#E58B73;--tk-c:#9A958B;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){
+  :root:not(.keep-dark){
+    --sumi:#F4F0E8;--sumi-2:#EBE6DA;--sumi-3:#E7E2D6;--line:#C8C0AE;--ash:#14141A;--ash-dim:#58534B;
+    --hi:#B8321C;--hi-hover:#9C2814;--hi-text:#B8321C;--hi-ink:#F4F0E8;--ai:#2B4C86;--ai-deep:#E1E7F3;--bronze:#7C5A1A;--ok:#1F7A45;
+    --on-ai-dim:#58534B;--band-rule:var(--line);--band-edge:var(--ai);
+    --tk-k:#2B4C86;--tk-s:#6F4F12;--tk-n:#A82E19;--tk-c:#625A50;
+    color-scheme:light;
+  }
+}
+:root{
+  --bg:var(--sumi);--card:var(--sumi-2);--fg:var(--ash);--dim:var(--ash-dim);--on-hi:var(--hi-ink);
+  --display:"Big Shoulders Display","Big Shoulders Fallback","Arial Narrow",sans-serif;
+  --body:"Atkinson Hyperlegible","Atkinson Fallback",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--fg);font:400 1.0625rem/1.6 var(--body);-webkit-font-smoothing:antialiased}
+#__nuxt{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+::selection{background:var(--hi);color:var(--on-hi)}
+a{color:var(--fg);text-decoration-color:var(--hi);text-decoration-thickness:2px;text-underline-offset:.2em}
+a:hover{color:var(--hi-text)}
+:focus-visible{outline:3px solid var(--hi);outline-offset:3px;border-radius:2px}
+main:focus{outline:none}
+.skip{position:absolute;left:-999px;top:0;background:var(--fg);color:var(--bg);padding:.6rem 1rem;z-index:300}
+.skip:focus{left:0}
+.sr,.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Page frame */
+header,main,.foot{width:100%;max-width:44rem;margin-inline:auto}
+header{padding:1.25rem 1.25rem 0}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:.75rem;color:var(--hi);text-decoration:none;min-width:0}
+.brand:hover{color:var(--hi)}
+.mark{width:2.25rem;height:2.25rem;flex:none}
+.brand span{font:800 1.25rem/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--fg);overflow-wrap:anywhere}
+nav ul{list-style:none;margin:1rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;border-bottom:2px solid var(--line)}
+nav a{display:inline-block;padding:.5rem 0;text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav a:hover{border-bottom-color:var(--line)}
+nav a[aria-current=page]{border-bottom-color:var(--hi)}
+main{flex:1;padding:2rem 1.25rem 3rem}
+footer{padding:1.25rem;color:var(--dim);font-size:.95rem;border-top:2px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1.5rem}
+h1{font:800 clamp(2rem,8vw,3.25rem)/1 var(--display);text-transform:uppercase;letter-spacing:.01em;margin:0 0 1rem;overflow-wrap:anywhere}
+h2{font:800 1.5rem/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase;margin:2.5rem 0 1rem;overflow-wrap:anywhere}
+.lead{color:var(--dim);max-width:36rem;margin:0 0 2rem}
+p{max-width:40rem}
+code{font:.95em var(--mono);background:var(--card);border:1px solid var(--line);padding:.05em .35em}
+.cards{list-style:none;margin:0;padding:0;display:grid;gap:1rem}
+.card{display:block;border:2px solid var(--line);background:var(--card);padding:1.1rem 1.25rem;text-decoration:none}
+.card:hover{border-color:var(--hi);color:var(--fg)}
+.card strong{display:block;font:800 1.5rem/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase;margin-bottom:.25rem}
+.card span{color:var(--dim)}
+
+/* Forms */
+.stack{display:grid;gap:1.25rem;max-width:30rem}
+.field{display:grid;gap:.4rem;max-width:34rem;margin-bottom:1rem}
+.stack .field{margin-bottom:0}
+label{font:800 1.05rem/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--bronze)}
+.hint{margin:0;color:var(--dim);font-size:.95rem}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;font:inherit;color:var(--fg);background:var(--card);border:2px solid var(--line);padding:.7rem .8rem;border-radius:0}
+input[readonly],textarea[readonly]{font-family:var(--mono);font-size:.9rem}
+textarea{display:block;resize:vertical;line-height:1.5}
+select{appearance:auto}
+fieldset{border:0;padding:0;margin:0 0 1.5rem;min-width:0;display:grid;gap:.6rem;max-width:34rem}
+fieldset:disabled{opacity:.75}
+.label,legend{font:800 1.05rem/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--bronze);padding:0}
+.sub{margin:.5rem 0 0;font-weight:700}
+label.opt{display:flex;align-items:flex-start;gap:.6rem;font:inherit;letter-spacing:normal;text-transform:none;color:var(--fg);min-height:2.25rem;padding:.2rem 0}
+input[type=checkbox],input[type=radio]{width:1.25rem;height:1.25rem;margin:.2rem 0 0;flex:none;accent-color:var(--hi)}
+.choices{display:grid;gap:.1rem;margin:.5rem 0}
+.action{border:2px solid var(--line);background:var(--card);padding:1rem;display:grid;gap:.9rem}
+.action h3{font:800 1.2rem/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase;margin:0}
+.field-error{margin:0;color:var(--hi-text);font-weight:700}
+.wide{max-width:34rem}
+.code{font:.9rem/1.5 var(--mono);tab-size:2}
+input[type=file]{width:100%;font:inherit;color:var(--fg);padding:.5rem 0}
+[aria-invalid=true]{border-color:var(--hi)!important}
+input:focus-visible{outline-offset:0;border-color:var(--hi)}
+
+/* Buttons and callouts */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font:800 1.05rem/1 var(--display);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;cursor:pointer;background:var(--fg);color:var(--bg);border:2px solid var(--fg);padding:.7rem 1.1rem;border-radius:0;min-height:2.75rem}
+.btn:hover{background:var(--hi);border-color:var(--hi);color:var(--on-hi)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--fg);background:transparent;color:var(--fg)}
+.btn.danger{background:transparent;color:var(--hi-text);border-color:var(--hi)}
+.btn.danger:hover{background:var(--hi);color:var(--on-hi)}
+.row{display:flex;flex-wrap:wrap;gap:.75rem}
+.error,.warn,.ok{border-left:4px solid var(--hi);background:var(--card);padding:.8rem 1rem;margin:0 0 1.5rem;max-width:34rem}
+.ok{border-left-color:var(--ok)}
+.warn strong{color:var(--hi-text)}
+.badge{display:inline-block;font:800 .95rem/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--bronze);border:2px solid var(--bronze);padding:.3rem .5rem}
+
+/* Data */
+.qrbox{display:inline-block;background:#fff;padding:.5rem;margin:0 0 1.5rem;border:2px solid var(--line)}
+.qr{display:block;width:min(100%,19rem);height:auto;fill:#000}
+.facts{margin:0 0 1.5rem;border:2px solid var(--line);background:var(--card);max-width:34rem}
+.facts>div{padding:.8rem 1rem}
+.facts>div+div{border-top:2px solid var(--line)}
+dt{font:800 .95rem/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--bronze);margin-bottom:.35rem}
+dd{margin:0}
+.people,.plain{list-style:none;margin:0 0 1.5rem;padding:0}
+.person{border:2px solid var(--line);background:var(--card);padding:1rem 1.1rem;margin-bottom:1rem}
+.person .head{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.person h2{margin:0}
+.meta{color:var(--dim);margin:.25rem 0 .75rem}
+.empty{color:var(--dim)}
+.uses{margin-bottom:1.5rem}
+.uses li{margin-bottom:.5rem}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:.55rem .75rem .55rem 0;border-top:2px solid var(--line);vertical-align:middle;overflow-wrap:anywhere}
+th{font:800 .95rem/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--bronze);border-top:0}
+.logo{margin-top:.5rem;border:2px solid var(--line);background:var(--card);object-fit:contain}
+
+/* Overlays: Dialog and AlertDialog, Toast, Tooltip, Tabs (reka-ui; none of them renders a <style> element) */
+.overlay{position:fixed;inset:0;background:color-mix(in oklab,var(--sumi) 80%,transparent);z-index:100}
+.dialog{position:fixed;z-index:101;top:50%;left:50%;transform:translate(-50%,-50%);width:min(34rem,calc(100vw - 2rem));max-height:calc(100dvh - 2rem);overflow:auto;background:var(--card);border:2px solid var(--line);padding:1.5rem}
+.dialog h2{margin:0 0 .75rem}
+.toast-viewport{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:200;display:flex;flex-direction:column;gap:8px;width:min(360px,calc(100vw - 32px));margin:0;padding:0;list-style:none;outline:none}
+.toast{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;align-items:start;padding:14px 16px;background:var(--sumi-2);color:var(--ash);border-radius:2px;box-shadow:inset 0 0 0 2px var(--ash-dim)}
+.toast-mark{width:20px;height:20px;color:var(--ash);margin-top:1px}
+.toast-title{font:700 1rem/1.35 var(--body)}
+.toast-desc{font-size:.9rem;color:var(--ash-dim);margin-top:2px}
+.tip{background:var(--fg);color:var(--bg);padding:.35rem .6rem;font-size:.9rem;z-index:150}
+.tabs-list{display:flex;gap:1.25rem;border-bottom:2px solid var(--line);margin-bottom:1rem}
+.tab{font:800 1.05rem/1 var(--display);letter-spacing:.1em;text-transform:uppercase;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;color:var(--dim);padding:.6rem 0;cursor:pointer}
+.tab[data-state=active]{color:var(--fg);border-bottom-color:var(--hi)}
+.copy-btn{display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;padding:0 .9rem;background:transparent;color:var(--dim);border:2px solid var(--line);border-radius:0;font:800 .95rem/1 var(--display);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.copy-btn:hover{color:var(--fg);border-color:var(--dim)}
+.copy-btn[data-copied]{background:var(--bronze);border-color:var(--bronze);color:var(--sumi)}
+.copy-btn svg{width:18px;height:18px;flex:none}
+@media (forced-colors:active){.btn,.copy-btn,.badge{border:2px solid ButtonText}}
+@media (prefers-reduced-motion:no-preference){.btn,.card,a{transition:color .15s,background-color .15s,border-color .15s}}

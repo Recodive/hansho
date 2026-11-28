@@ -130,7 +130,7 @@ Measured with Nuxt 4.6.4 and reka-ui 2.11, using a scratch SPA with a reka Dialo
 - Moved to a classic `<script src>` file, the app mounted in headless Chrome under `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'`.
 - That works because the module entry is deferred, so the classic script runs first. `TestAdminBuiltUI` asserts the order (6.1 #4).
 - `<script type="application/json" id="__NUXT_DATA__">` is not executable and stays.
-- Not measured: whether `nitro.devProxy` keys are matched before or after `app.baseURL` is applied. WP5 checks it once with `pnpm dev` against `dev-hub.sh`. If the prefix is applied, the key becomes `/api`, and WP5 records the result here.
+- Measured by WP5 with `pnpm dev` (Nuxt 4.7.0) against a stand-in upstream on 127.0.0.1:8090: the `nitro.devProxy` key is matched against the full request path, `app.baseURL` included. `/admin/api/session` reaches the upstream unchanged, with `Host: localhost:3000`, so the key stays `/admin/api` as configured.
 
 `scripts/externalize.mjs` (about 30 lines, no dependencies) works on `.output/public/index.html`, the only HTML file that ships (1.6):
 - It derives the asset prefix from the module entry's own `src` (`<baseURL>_nuxt/`), never from a literal `/admin/`.

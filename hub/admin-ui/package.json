@@ -1,0 +1,27 @@
+{
+  "name": "hansho-hub-admin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "generate": "nuxt generate && node scripts/externalize.mjs && node scripts/compress.mjs",
+    "hub": "pnpm generate && sh scripts/to-hub.sh",
+    "test": "vitest run && node --test app/template/*.test.ts",
+    "typecheck": "nuxt typecheck",
+    "size": "node scripts/size-check.mjs",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "nuxt": "^4.6.4",
+    "reka-ui": "^2.11.0"
+  },
+  "devDependencies": {
+    "@nuxt/test-utils": "^4.0.0",
+    "@playwright/test": "^1.50.0",
+    "@vue/test-utils": "^2.4.6",
+    "happy-dom": "^20.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^4.0.0",
+    "vue-tsc": "^3.0.0"
+  }
+}

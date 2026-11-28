@@ -1,0 +1,5 @@
+allowBuilds:
+  esbuild: true
+overrides:
+  # Build-time only (nitro's archiver); 10.x has GHSA globparts amplification.
+  readdir-glob>minimatch: ^11.0.1
