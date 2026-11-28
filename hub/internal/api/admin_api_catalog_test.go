@@ -210,6 +210,13 @@ func TestAdminAPITemplates(t *testing.T) {
 	e.api("PUT", "/api/v1/feeds/ovr", map[string]any{"data": map[string]any{}})
 	spare := "spare"
 	e.st.SetFeedOverride("ovr", "", nil, &spare, nil)
+	ch := chBody("Uses it", everyone)
+	ch["id"], ch["template_id"] = "uses-it", "status"
+	b.do("POST", "/admin/api/channels", ch, nil)
+	if w := b.do("DELETE", "/admin/api/templates/status", nil, nil); w.Code != 409 || !strings.Contains(w.Body.String(), `"kind":"channel"`) {
+		t.Errorf("a channel blocks the delete: %d %s", w.Code, w.Body)
+	}
+	b.do("DELETE", "/admin/api/channels/uses-it", nil, nil)
 	b.golden(b.do("DELETE", "/admin/api/templates/status", nil, nil), 409, "templates-delete-in-use-published")
 	if w := b.do("DELETE", "/admin/api/templates/spare", nil, nil); w.Code != 409 || !strings.Contains(w.Body.String(), `"kind":"feed"`) {
 		t.Errorf("override blocks the delete: %d %s", w.Code, w.Body)
@@ -269,9 +276,6 @@ func TestAdminAPISounds(t *testing.T) {
 	for name, f := range fixtures {
 		id := "fx-" + name
 		want := e.putSound(id, f.ct, f.data).Code == 200
-		if f.ct == "text/plain" {
-			want = false
-		}
 		got := b.upload(id, part{"file", f.name, f.data})
 		if (got.Code == 200 || got.Code == 201) != want {
 			t.Errorf("%s: admin %d, sender accepts %v: %s", name, got.Code, want, got.Body)
@@ -284,8 +288,8 @@ func TestAdminAPISounds(t *testing.T) {
 	apiErr(t, b.upload("bad.id", part{"file", "x.caf", cafBytes()}), 400, "invalid_request")
 
 	// Other parts are ignored, the first file part wins, and the client's name is never stored, logged or returned.
-	w := b.upload("hostile", part{"note", "", []byte("x")}, part{"file", "../../x\n.caf", cafBytes()}, part{"file", "second.wav", wavBytes(1)})
-	if w.Code != 201 || strings.Contains(w.Body.String(), "..") || strings.Contains(logs.String(), "../") {
+	w := b.upload("hostile", part{"note", "", []byte("x")}, part{"file", "../../MARKER9\n.caf", cafBytes()}, part{"file", "second.wav", wavBytes(1)})
+	if w.Code != 201 || strings.Contains(w.Body.String(), "MARKER9") || strings.Contains(logs.String(), "MARKER9") {
 		t.Errorf("hostile name: %d %s", w.Code, w.Body)
 	}
 	if name, err := e.st.SoundFilename("hostile"); err != nil || name != "hostile.caf" {
@@ -324,9 +328,6 @@ func TestAdminAPIManagedAndTakeOver(t *testing.T) {
 	sender("PUT", "/api/v1/groups/ops", map[string]any{"members": []string{"alex"}})
 	sender("PUT", "/api/v1/channels/ops", map[string]any{"name": "Ops", "default_level": "active", "max_level": "critical", "audience": everyone})
 	sender("PUT", "/api/v1/templates/tpl", map[string]any{"version": 1, "body": json.RawMessage(adminTpl)})
-	if c := e.apiAs("terraform", "PUT", "/api/v1/sounds/ding", cafBytes()); c != 200 && false {
-		t.Fatal(c)
-	}
 	w := e.do("PUT", "/api/v1/sounds/ding", cafBytes(), map[string]string{"Authorization": "Bearer " + e.apiKey, "Content-Type": "audio/x-caf", "X-Hansho-Managed-By": "terraform"})
 	if w.Code != 200 {
 		t.Fatal(w.Code)
@@ -350,9 +351,7 @@ func TestAdminAPIManagedAndTakeOver(t *testing.T) {
 		if !strings.Contains(w.Body.String(), `"managed_by":"terraform"`) {
 			t.Errorf("%s: no managed_by: %s", table, w.Body)
 		}
-		kind := strings.TrimSuffix(table, "s")
 		apiErr(t, b.do("DELETE", "/admin/api/"+table+"/"+map[string]string{"channels": "ops", "groups": "ops", "templates": "tpl", "sounds": "ding"}[table], nil, nil), 409, "managed")
-		_ = kind
 	}
 	if c, _ := e.st.GetChannel("ops"); c.Name != "Ops" {
 		t.Errorf("the refused edit wrote: %q", c.Name)
@@ -407,6 +406,21 @@ func TestAdminAPIFeeds(t *testing.T) {
 	if strings.Contains(w.Body.String(), "TOPSECRETDATA") {
 		t.Error("the override response carries data")
 	}
+	// Behaviours 39 and 40: the devices see the effective audience and template, with the publisher's updated_at.
+	published, _ := e.st.GetFeed("news", "")
+	if l := decode[feedListResp](t, bob.request("GET", "/device/v1/feeds", nil)); len(l.Feeds) != 0 {
+		t.Errorf("bob sees a feed outside the admin audience: %+v", l)
+	}
+	if w := bob.request("GET", "/device/v1/feeds/news", nil); w.Code != 403 {
+		t.Errorf("bob fetch: %d", w.Code)
+	}
+	got := decode[struct {
+		TemplateID string `json:"template_id"`
+		UpdatedAt  int64  `json:"updated_at"`
+	}](t, alice.request("GET", "/device/v1/feeds/news", nil))
+	if got.TemplateID != "ops" || got.UpdatedAt != published.UpdatedAt.Unix() {
+		t.Errorf("alice fetch: %+v", got)
+	}
 	// Behaviour 43: the reload reaches the devices of the old audience (everyone) and the new one.
 	if n := len(widgetPushes(e)) - before; n != 2 {
 		t.Errorf("reload reached %d devices, want alice and bob", n)
@@ -437,3 +451,4 @@ func TestAdminAPIFeeds(t *testing.T) {
 		t.Errorf("log: %s", logs)
 	}
 }
+
