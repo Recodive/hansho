@@ -12,6 +12,7 @@ const entry = html.match(/<script[^>]*type="module"[^>]*src="([^"]+)"/)?.[1] ?? 
 const prefix = entry.slice(0, entry.lastIndexOf('/') + 1)
 
 let out = html
+if (html.split('__NUXT_DATA__').length !== 2) fail('index.html must contain __NUXT_DATA__ exactly once (found ' + (html.split('__NUXT_DATA__').length - 1) + '); a stale or failed prerender?')
 const inline = [...html.matchAll(/<script(?![^>]*\ssrc=)([^>]*)>([\s\S]*?)<\/script>/g)].filter(m => !/type="application\/json"/.test(m[1]))
 if (inline.length < 1 || inline.length > 2) fail('expected 1-2 inline scripts, found ' + inline.length)
 for (const m of inline) {

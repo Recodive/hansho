@@ -74,11 +74,11 @@ await load()
         </FormField>
         <button class="btn">Save</button>
       </form>
-      <table>
+      <div class="tablewrap" role="region" :aria-label="`Devices of ${p.name}`" tabindex="0"><table>
         <caption class="sr">Devices of {{ p.name }}</caption>
         <thead><tr><th scope="col">Device</th><th scope="col">Kind</th><th scope="col">Added</th></tr></thead>
         <tbody><tr v-for="(d, i) in p.devices" :key="i"><td>{{ d.name }}</td><td>{{ d.platform }}</td><td>{{ formatTime(d.joined_at) }}</td></tr></tbody>
-      </table>
+      </table></div>
     </li>
   </ul>
   <p v-else-if="data" class="empty">No one is paired yet. <NuxtLink to="/pair">Pair a person</NuxtLink> to get started.</p>

@@ -8,12 +8,13 @@
 import { provide } from 'vue'
 
 // images: draw the url of an image node. Off by default, so a page that does not say so never makes a request for one.
-const props = withDefaults(defineProps<{ scheme: 'light' | 'dark', surface: 'notification' | 'activity' | 'widget', images?: boolean }>(), { images: false })
+// whole: close the phone at the bottom instead of letting it run off the edge of its stage.
+const props = withDefaults(defineProps<{ scheme: 'light' | 'dark', surface: 'notification' | 'activity' | 'widget', images?: boolean, whole?: boolean }>(), { images: false, whole: false })
 provide('tplImages', props.images)
 </script>
 
 <template>
-  <div class="tplp" :data-scheme="scheme" :data-surface="surface">
+  <div class="tplp" :class="{ 'tplp-whole': whole }" :data-scheme="scheme" :data-surface="surface">
     <div class="tplp-screen">
       <svg class="tplp-wall" viewBox="0 0 380 560" aria-hidden="true">
         <g fill="none" stroke="currentColor" stroke-width="5">
@@ -49,6 +50,8 @@ provide('tplImages', props.images)
 .tplp{position:relative;width:min(calc(100% - 24px),413px);margin:0 auto;padding:10px 10px 0;border-radius:56px 56px 0 0;background:#0B0B10;box-shadow:0 0 0 2px #2A2A33;display:flex;user-select:none}
 .tplp-screen{--tplp-fg:#fff;position:relative;flex:1;display:flex;flex-direction:column;padding-bottom:24px;border-radius:46px 46px 0 0;overflow:hidden;background:#1A2C4F;color:var(--tplp-fg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,Roboto,sans-serif}
 .tplp[data-scheme=light] .tplp-screen{--tplp-fg:#16161C;background:#BDC3D0}
+.tplp-whole{padding-bottom:10px;border-radius:56px}
+.tplp-whole .tplp-screen{border-radius:46px;min-height:420px}
 .tplp-wall{position:absolute;left:50%;top:170px;width:92%;transform:translateX(-50%);color:#223D6A;pointer-events:none}
 .tplp[data-scheme=light] .tplp-wall{color:#A9B0BF}
 .tplp-status{position:relative;display:flex;align-items:center;justify-content:space-between;height:52px;padding:4px 28px 0 34px;font-size:.95rem;font-weight:600;font-variant-numeric:tabular-nums}

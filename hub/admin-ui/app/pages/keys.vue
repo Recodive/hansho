@@ -77,7 +77,7 @@ await load()
     <p>Your software sends it with every request as <code>Authorization: Bearer</code> followed by the key. Keep it secret, like a password.</p>
     <button type="button" class="btn ghost" @click="made = null">Done</button>
   </section>
-  <table v-if="keys.length" class="keys">
+  <div v-if="keys.length" class="tablewrap" role="region" aria-label="API keys" tabindex="0"><table class="keys">
     <caption class="sr">API keys</caption>
     <thead><tr><th scope="col">Name</th><th scope="col">Made</th><th scope="col">Status</th><th scope="col"><span class="sr">Action</span></th></tr></thead>
     <tbody>
@@ -88,7 +88,7 @@ await load()
         <template v-else><td>Working</td><td><button type="button" class="btn danger" :aria-label="`Revoke ${k.name}`" @click="revoking = k">Revoke</button></td></template>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p v-else class="empty">There are no keys yet.</p>
   <h2>Make a new key</h2>
   <form class="stack" @submit.prevent="create">

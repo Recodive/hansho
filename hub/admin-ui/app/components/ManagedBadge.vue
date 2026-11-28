@@ -8,6 +8,7 @@ const api = useApi()
 const { push } = useToasts()
 const open = ref(false)
 const busy = ref(false)
+const slots = useSlots()
 const who = computed(() => (props.managedBy === 'terraform' ? 'Terraform' : props.managedBy))
 
 async function takeOver() {
@@ -50,6 +51,6 @@ async function takeOver() {
     </AlertDialogRoot>
   </div>
   <p v-else class="warn" role="note"><strong>Note.</strong> If you manage this hub with Terraform or scripts, the next apply that finds a difference overwrites changes made here.</p>
-  <fieldset class="managed" :disabled="!!managedBy" :aria-readonly="managedBy ? 'true' : undefined"><slot /></fieldset>
+  <fieldset v-if="slots.default" class="managed" :disabled="!!managedBy" :aria-readonly="managedBy ? 'true' : undefined"><slot /></fieldset>
   </div>
 </template>

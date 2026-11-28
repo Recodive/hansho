@@ -4,7 +4,7 @@
 import type { Template, TemplateSaved } from '../../api/contract'
 import { ApiError, onSignedOut } from '../../composables/useApi'
 import { bind, check } from '../../template/template.ts'
-import type { BoundTemplate } from '../../template/template.ts'
+import type { BoundNode, BoundTemplate } from '../../template/template.ts'
 import { examples } from '../../template/examples.ts'
 import { aiPrompt } from '../../template/aiPrompt.ts'
 import TplPhone from '../../template/TplPhone.vue'
@@ -17,8 +17,9 @@ const api = useApi()
 const route = useRoute()
 const { push } = useToasts()
 
+const pretty = (t: string) => { try { return JSON.stringify(JSON.parse(t), null, 2) } catch { return t } }
 const first = examples[0]!
-const startText = props.template ? JSON.stringify(props.template.body, null, 2) : first.template
+const startText = props.template ? JSON.stringify(props.template.body, null, 2) : pretty(first.template)
 const startData = props.template ? '{}' : (first.liveData ? first.liveData(Math.floor(Date.now() / 1000)) : first.data)
 const draft = loadDraft(route.path)
 const restored = ref(!!draft)
@@ -58,10 +59,15 @@ const shown = computed(() => fresh.value ?? lastValid.value)
 const problem = computed(() => empty.value ? EMPTY : checked.value.error && (checked.value.error.path ? checked.value.error.path + ': ' : '') + checked.value.error.msg)
 const prompt = computed(() => aiPrompt({ template: text.value, data: data.value, error: problem.value || undefined, example: first }))
 
+const about = computed(() => examples.find(x => x.id === starter.value)?.about ?? '')
+// A card with nothing visible in it: every stack in it is empty and it has no text, icon, image or other leaf.
+const hollow = (n: BoundNode): boolean => n.t === 'spacer' || (n.t === 'text' && !n.text.trim()) || ((n.t === 'vstack' || n.t === 'hstack') && n.children.every(hollow))
+const blank = computed(() => !!shown.value && hollow(shown.value.root))
+
 function useStarter() {
   const e = examples.find(x => x.id === starter.value)
   if (!e) return
-  text.value = e.template
+  text.value = pretty(e.template)
   data.value = e.liveData ? e.liveData(Math.floor(Date.now() / 1000)) : e.data
   restored.value = false
 }
@@ -154,8 +160,9 @@ async function loadTheirs() {
         <label for="starter">Start from an example</label>
         <p id="starter-hint" class="hint">Choosing one replaces the template and the sample data.</p>
         <select id="starter" v-model="starter" aria-describedby="starter-hint">
-          <option v-for="e in examples" :key="e.id" :value="e.id">{{ e.label }}: {{ e.about }}</option>
+          <option v-for="e in examples" :key="e.id" :value="e.id">{{ e.label }}</option>
         </select>
+        <p class="hint">{{ about }}</p>
         <div><button type="button" class="btn ghost" @click="useStarter">Use this example</button></div>
       </div>
 
@@ -213,8 +220,9 @@ async function loadTheirs() {
       </div>
     </div>
     <p v-if="!fresh && shown" role="status" class="hint">Showing the last valid version</p>
+    <p v-if="blank" role="status" class="warn">Nothing shows with this sample data. Check the <strong>Sample data</strong> tab: the template's placeholders need values there.</p>
     <div v-if="shown" class="preview" :class="{ dim: !fresh }">
-      <TplPhone :scheme="scheme" :surface="surface">
+      <TplPhone :scheme="scheme" :surface="surface" whole>
         <TplSurface :bound="shown" :scheme="scheme" :surface="surface" :now="now" :clock="false" />
       </TplPhone>
     </div>
@@ -236,6 +244,6 @@ async function loadTheirs() {
 </template>
 
 <style scoped>
-.preview { overflow: hidden; max-height: 640px }
+.preview { overflow: hidden; padding-bottom: 8px }
 .preview.dim { opacity: .45 }
 </style>

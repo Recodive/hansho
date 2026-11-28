@@ -92,16 +92,16 @@ const reset = () => send({ title: null, template_id: null, audience: null }, 'Fe
     <form class="stack wide" @submit.prevent="save">
       <fieldset>
         <legend class="label">Name in the app</legend>
-        <label class="opt"><input v-model="form.titleOwn" type="radio" name="title-from" :value="false"> Use what your software publishes (<code>{{ feed.published.title || 'no name' }}</code>)</label>
-        <label class="opt"><input v-model="form.titleOwn" type="radio" name="title-from" :value="true"> Use a name set here</label>
+        <label class="opt"><input v-model="form.titleOwn" type="radio" name="title-from" :value="false"><span>Use what your software publishes (<code>{{ feed.published.title || 'no name' }}</code>)</span></label>
+        <label class="opt"><input v-model="form.titleOwn" type="radio" name="title-from" :value="true"><span>Use a name set here</span></label>
         <FormField id="title" label="Name" hint="At most 64 bytes. Empty shows the feed's id." :error="errors.title">
           <template #default="s"><input v-bind="s" v-model="form.title" type="text" maxlength="64" autocomplete="off" :disabled="!form.titleOwn"></template>
         </FormField>
       </fieldset>
       <fieldset>
         <legend class="label">Template</legend>
-        <label class="opt"><input v-model="form.tplOwn" type="radio" name="tpl-from" :value="false"> Use what your software publishes (<code>{{ feed.published.template_id || 'automatic layout' }}</code>)</label>
-        <label class="opt"><input v-model="form.tplOwn" type="radio" name="tpl-from" :value="true"> Use a template set here</label>
+        <label class="opt"><input v-model="form.tplOwn" type="radio" name="tpl-from" :value="false"><span>Use what your software publishes (<code>{{ feed.published.template_id || 'automatic layout' }}</code>)</span></label>
+        <label class="opt"><input v-model="form.tplOwn" type="radio" name="tpl-from" :value="true"><span>Use a template set here</span></label>
         <FormField id="template_id" label="Template" :error="errors.template_id">
           <template #default="s">
             <select v-bind="s" v-model="form.tpl" :disabled="!form.tplOwn">
@@ -114,8 +114,8 @@ const reset = () => send({ title: null, template_id: null, audience: null }, 'Fe
       <p v-if="personal" class="hint">A personal feed is only for its person, so who sees it cannot be changed.</p>
       <fieldset v-else>
         <legend class="label">Who sees it</legend>
-        <label class="opt"><input v-model="form.audOwn" type="radio" name="aud-from" :value="false"> Use what your software publishes ({{ feed.published.audience ? audienceText(feed.published.audience) : "nothing, so the channel's audience or everyone applies" }})</label>
-        <label class="opt"><input v-model="form.audOwn" type="radio" name="aud-from" :value="true"> Use an audience set here</label>
+        <label class="opt"><input v-model="form.audOwn" type="radio" name="aud-from" :value="false"><span>Use what your software publishes ({{ feed.published.audience ? audienceText(feed.published.audience) : "nothing, so the channel's audience or everyone applies" }})</span></label>
+        <label class="opt"><input v-model="form.audOwn" type="radio" name="aud-from" :value="true"><span>Use an audience set here</span></label>
         <div v-if="form.audOwn">
           <AudiencePicker v-model="form.aud" id="feed-audience" :people="people.people.map(p => p.name)" :groups="groups.groups.map(g => g.id)" :error="audienceError" />
         </div>

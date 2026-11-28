@@ -11,7 +11,7 @@ const link = (f: { id: string; external_user_id: string }) => ({ path: `/feeds/$
 <template>
   <h1>Feeds</h1>
   <p class="lead">A feed is live data, such as the state of your deploys, that the app shows as a widget. Your own software publishes it through the API. Here you can rename a feed, give it another template, or change who sees it.</p>
-  <table v-if="feeds.length">
+  <div v-if="feeds.length" class="tablewrap" role="region" aria-label="Feeds" tabindex="0"><table class="feeds">
     <caption class="sr">Feeds</caption>
     <thead><tr><th scope="col">Feed</th><th scope="col">Name in the app</th><th scope="col">Template</th><th scope="col">Who sees it</th><th scope="col">Last updated</th><th scope="col"><span class="sr">Change</span></th></tr></thead>
     <tbody>
@@ -24,6 +24,6 @@ const link = (f: { id: string; external_user_id: string }) => ({ path: `/feeds/$
         <td><NuxtLink class="btn ghost" :to="link(f)" :aria-label="`Change ${f.id}`">Change</NuxtLink></td>
       </tr>
     </tbody>
-  </table>
+  </table></div>
   <p v-else class="empty">Your software has not published any feeds yet.</p>
 </template>

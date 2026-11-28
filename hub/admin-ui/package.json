@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "nuxt dev",
-    "generate": "nuxt generate && node scripts/externalize.mjs && node scripts/compress.mjs",
+    "generate": "rm -rf .output && nuxt generate && node scripts/externalize.mjs && node scripts/compress.mjs",
     "hub": "pnpm generate && sh scripts/to-hub.sh",
     "test": "vitest run && node --test app/template/*.test.ts",
     "typecheck": "nuxt typecheck",
