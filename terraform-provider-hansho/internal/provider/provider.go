@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -81,7 +82,31 @@ func (p *hanshoProvider) Configure(ctx context.Context, req provider.ConfigureRe
 		resp.Diagnostics.AddAttributeError(path.Root("endpoint"), "Invalid provider configuration", err.Error())
 		return
 	}
-	resp.ResourceData = hansho.New(base, key) // the SDK's default HTTP client has a 30 second timeout and follows no redirects
+	resp.ResourceData = newClient(base, key)
+}
+
+// managedBy marks every request as written by Terraform, so the hub shows the object as managed. Terraform only writes
+// on a diff, so the mark follows diffs (README).
+type managedBy struct{ next http.RoundTripper }
+
+func (m managedBy) RoundTrip(r *http.Request) (*http.Response, error) {
+	r = r.Clone(r.Context())
+	r.Header.Set("X-Hansho-Managed-By", "terraform")
+	return m.next.RoundTrip(r)
+}
+
+// httpClient never follows a redirect (the key would go to another host) and times out after 30 seconds, like the SDK's
+// default client.
+func httpClient() *http.Client {
+	return &http.Client{
+		Timeout:       30 * time.Second,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+		Transport:     managedBy{http.DefaultTransport},
+	}
+}
+
+func newClient(base, key string) *hansho.Client {
+	return hansho.New(base, key, hansho.WithHTTPClient(httpClient()))
 }
 
 // checkEndpoint validates the hub URL and the key and returns the URL without a trailing slash. The endpoint must be

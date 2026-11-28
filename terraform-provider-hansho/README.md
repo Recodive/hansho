@@ -91,6 +91,15 @@ for creation again.
 
 After an import `source` and `content_base64` are unset, so the first apply uploads the file once more.
 
+## Marking
+
+Every write the provider makes carries `X-Hansho-Managed-By: terraform`, so the hub admin shows the object as managed and
+refuses edits until someone takes it over. Terraform only writes when it finds a difference, so the mark follows diffs:
+an object stays unmarked until Terraform next changes it (a provider upgrade does not re-mark it), and an object taken
+over in the admin and left equal to your config is not marked again. To mark an object now, change a field in the
+configuration (for a template, its body) and apply. `terraform apply -replace` does not work as a workaround: it deletes
+first, which fails with 409 `in_use` for a template or sound that a channel uses.
+
 ## Development
 
 ```sh
