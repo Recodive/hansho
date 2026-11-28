@@ -451,4 +451,3 @@ func TestAdminAPIFeeds(t *testing.T) {
 		t.Errorf("log: %s", logs)
 	}
 }
-
