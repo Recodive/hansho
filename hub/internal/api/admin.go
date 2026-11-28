@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"html/template"
+	"io/fs"
 	"net"
 	"net/http"
 	"net/netip"
@@ -141,6 +142,20 @@ func (s *server) mountAdmin(mux *http.ServeMux) {
 		panic(err)
 	}
 	s.adminKey = key
+	api := s.adminAPIRoutes()
+	if s.Cfg.AdminSPA { // the preview of the new admin: the app replaces the HTML pages
+		ui := s.AdminUI
+		if ui == nil {
+			ui, _ = fs.Sub(adminDist, "admin_dist")
+		}
+		for _, rt := range append(api, s.adminShellRoutes(ui)...) {
+			mux.HandleFunc(rt.pattern, s.adminAPIWrap(rt))
+		}
+		return
+	}
+	for _, rt := range api {
+		mux.HandleFunc(rt.pattern, s.adminAPIWrap(rt))
+	}
 	for _, rt := range s.adminRoutes() {
 		mux.HandleFunc(rt.pattern, s.adminWrap(rt))
 	}

@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"net/url"
@@ -36,6 +37,8 @@ type Deps struct {
 	Relay    RelayClient
 	Webhooks *webhook.Dispatcher
 	Now      func() time.Time
+	// AdminUI is the built admin app (pre-compressed files). nil means the one embedded in the binary.
+	AdminUI fs.FS
 }
 
 const (
@@ -93,6 +96,7 @@ func New(d Deps) http.Handler {
 	mux.HandleFunc("GET /_hub/body.woff2", homeAsset("atkinson-hyperlegible-400.woff2", "font/woff2"))
 	mux.HandleFunc("GET /_hub/favicon.svg", homeAsset("favicon.svg", "image/svg+xml"))
 	mux.HandleFunc("GET /_hub/apple-touch-icon.png", homeAsset("apple-touch-icon.png", "image/png"))
+	mux.HandleFunc("GET /_hub/body-700.woff2", homeAsset("atkinson-hyperlegible-700.woff2", "font/woff2"))
 	mux.HandleFunc("GET /favicon.ico", homeAsset("favicon.ico", "image/x-icon"))
 
 	// Sender API.

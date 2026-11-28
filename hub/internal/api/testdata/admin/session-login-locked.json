@@ -1,0 +1,5 @@
+{
+  "error": "locked",
+  "message": "Try again in 30 seconds.",
+  "retry_after": 30
+}

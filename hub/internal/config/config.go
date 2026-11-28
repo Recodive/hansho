@@ -38,6 +38,8 @@ type Config struct {
 	// least MinAdminPassword characters, required with Admin).
 	Admin         bool
 	AdminPassword string
+	// AdminSPA serves the new admin app instead of the HTML pages (HUB_ADMIN_SPA), a preview until the HTML admin goes.
+	AdminSPA bool
 	// AllowDisplayNameEdit lets a person change their own display name in the app (HUB_ALLOW_DISPLAY_NAME_EDIT, default false).
 	AllowDisplayNameEdit bool
 }
@@ -94,6 +96,7 @@ func Load(getenv func(string) string) (Config, error) {
 	default:
 		return Config{}, errors.New("config: HUB_ADMIN must be true or false")
 	}
+	c.AdminSPA = c.Admin && (getenv("HUB_ADMIN_SPA") == "true" || getenv("HUB_ADMIN_SPA") == "1")
 	if getenv("HUB_ADMIN_ADDR") != "" {
 		return Config{}, errors.New("config: HUB_ADMIN_ADDR is not supported yet: the admin UI is served on HUB_ADDR")
 	}

@@ -1,0 +1,7 @@
+{
+  "csrf": "csrf-token",
+  "expires_at": "2023-11-15T10:13:20Z",
+  "hub": {
+    "display_name": "Example Hub"
+  }
+}
