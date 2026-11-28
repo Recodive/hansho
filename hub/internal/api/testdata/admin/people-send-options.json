@@ -1,0 +1,24 @@
+{
+  "channels": [
+    {
+      "default_level": "active",
+      "id": "alerts",
+      "max_level": "critical",
+      "name": "Alerts"
+    },
+    {
+      "default_level": "active",
+      "id": "calm",
+      "max_level": "active",
+      "name": "Calm"
+    },
+    {
+      "default_level": "active",
+      "id": "pager",
+      "max_level": "page",
+      "name": "Pager"
+    }
+  ],
+  "devices": 1,
+  "person": "alex"
+}

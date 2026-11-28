@@ -25,17 +25,26 @@ func hashSecret(s string) string {
 
 // CreateAPIKey mints a key and returns the plaintext, which is never retrievable again.
 func (s *Store) CreateAPIKey(name string) (string, error) {
+	_, key, err := s.CreateAPIKeyID(name)
+	return key, err
+}
+
+// CreateAPIKeyID is CreateAPIKey that also returns the new key's id.
+func (s *Store) CreateAPIKeyID(name string) (id int64, key string, err error) {
 	b := make([]byte, 32)
 	if _, err := rand.Read(b); err != nil {
-		return "", err
+		return 0, "", err
 	}
 	plaintext := "ck_" + base64.RawURLEncoding.EncodeToString(b)
-	_, err := s.exec(`INSERT INTO api_keys(hash, name, created_at) VALUES (?, ?, ?)`,
+	res, err := s.exec(`INSERT INTO api_keys(hash, name, created_at) VALUES (?, ?, ?)`,
 		hashSecret(plaintext), name, unix(s.Now()))
 	if err != nil {
-		return "", err
+		return 0, "", err
 	}
-	return plaintext, nil
+	if id, err = res.LastInsertId(); err != nil {
+		return 0, "", err
+	}
+	return id, plaintext, nil
 }
 
 // LookupAPIKey finds an unrevoked key by its plaintext; ErrNotFound otherwise.
