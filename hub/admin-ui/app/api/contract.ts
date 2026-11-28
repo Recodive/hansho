@@ -70,11 +70,12 @@ export interface TemplateSaved extends Template { changed: boolean }
 
 // 2.8 feeds (the data is never returned)
 // null in an override means "not overridden, the published value applies"; "" is a real override (2.8).
+// A feed nobody overrode has override: null as a whole.
 export interface FeedOverride { title: string | null; template_id: string | null; audience: Audience | null }
 export interface Feed {
   id: string; external_user_id: string; channel: string; updated_at: Time
   published: { title: string; template_id: string; audience: Audience | null }
-  override: FeedOverride
+  override: FeedOverride | null
   effective: { title: string; template_id: string; audience: Audience; audience_from: 'admin' | 'feed' | 'channel' | 'everyone' | 'person' }
 }
 export interface FeedsResponse { feeds: Feed[] }

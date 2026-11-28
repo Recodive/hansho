@@ -532,6 +532,7 @@ Feed object (feed **data is never returned**):
                "audience": {"mode": "only", "users": [], "groups": ["oncall"]}, "audience_from": "admin"}}
 ```
 
+- A feed nobody overrode has `"override": null` as a whole (not an object of three nulls).
 - `published` is what the sender's software last wrote.
 - `override` is what the admin set. `null` means no override, so the published value applies. `""` is a real override: an empty title (the app shows the id) or an empty template (automatic layout).
 - `audience_from` is one of `admin`, `feed` (the publisher's own audience), `channel`, `everyone` or `person` (a personal feed, whose audience is its person).
