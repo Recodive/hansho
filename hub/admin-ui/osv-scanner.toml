@@ -1,0 +1,21 @@
+# OSV lists these Nuxt advisories with an open-ended 3.x range as well (no first patched version), so 4.x releases
+# that carry the fix still match, for nuxt and for @nuxt/nitro-server. We are on nuxt 4.7.0, which has every fix below.
+# Independently of that, all four concern a running Nuxt/Nitro server (route rules, island endpoint, SSR error
+# payload); the admin ships only the static output of `nuxt generate`, embedded in the Go binary, and runs no Nuxt
+# or Nitro server in production. Reviewed 2026-11-29. Revisit when nuxt changes major.
+
+[[IgnoredVulns]]
+id = "GHSA-vjh5-4x84-xrqp"
+reason = "Fixed in nuxt 4.6.2; matched only through OSV's open 3.x range. Server-side only: the admin is static generated files, no Nuxt/Nitro server runs"
+
+[[IgnoredVulns]]
+id = "GHSA-96x6-fvhx-49hg"
+reason = "Fixed in nuxt 4.6.4; matched only through OSV's open 3.x range. Server-side only: the admin is static generated files, no Nuxt/Nitro server runs"
+
+[[IgnoredVulns]]
+id = "GHSA-f3x9-2chm-73c8"
+reason = "Fixed in nuxt 4.6.4; matched only through OSV's open 3.x range. Server-side only: the admin is static generated files, no Nuxt/Nitro server runs"
+
+[[IgnoredVulns]]
+id = "GHSA-hf59-9xwc-2g4p"
+reason = "Fixed in nuxt 4.6.4; matched only through OSV's open 3.x range. Server-side only: the admin is static generated files, no Nuxt/Nitro server runs"
