@@ -54,6 +54,13 @@ describe('groups list', () => {
 })
 
 describe('group form', () => {
+  it('keeps the shared form components out of the routes', async () => {
+    mockApi({})
+    await mountSuspended(New, { route: '/groups/new' })
+    const paths = useRouter().getRoutes().map(r => r.path)
+    expect(paths).toContain('/groups/new')
+    expect(paths.filter(p => p.includes('Form'))).toEqual([])
+  })
   it('turns the lines into a trimmed, deduplicated list', async () => {
     const api = mockApi({ 'POST /admin/api/groups': { id: 'ops', managed_by: '', members: [], used_by: [] } })
     const w = await mountSuspended(New, { route: '/groups/new' })

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The group form, for /groups/new (no id) and /groups/<id>. The leading "-" keeps it out of the routes.
-import type { Group } from '../../api/contract'
+import type { Group, GroupCreate, GroupInput } from '../../api/contract'
 import { ApiError } from '../../composables/useApi'
 
 const props = defineProps<{ id?: string }>()
@@ -31,8 +31,8 @@ async function save() {
   errors.value = {}
   top.value = ''
   try {
-    if (isNew) await api.post('/groups', { id: form.id.trim(), members: members() })
-    else await api.put(`/groups/${props.id}`, { members: members() })
+    if (isNew) await api.post('/groups', { id: form.id.trim(), members: members() } satisfies GroupCreate)
+    else await api.put(`/groups/${props.id}`, { members: members() } satisfies GroupInput)
     push('Group saved')
     await navigateTo('/groups')
   }

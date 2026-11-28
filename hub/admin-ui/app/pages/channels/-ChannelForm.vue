@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The channel form, for /channels/new (no id) and /channels/<id>. The leading "-" keeps it out of the routes.
-import type { Audience, Channel, ChannelAction, GroupsResponse, PeopleResponse, SoundsResponse, TemplatesResponse } from '../../api/contract'
+import type { Audience, Channel, ChannelAction, ChannelInput, GroupsResponse, Level, PeopleResponse, SoundsResponse, TemplatesResponse } from '../../api/contract'
 import { ApiError } from '../../composables/useApi'
 
 const props = defineProps<{ id?: string }>()
@@ -20,7 +20,7 @@ const [people, groups, sounds, templates, first] = await Promise.all([
 const channel = ref<Channel | null>(first)
 
 const form = reactive({
-  id: '', name: '', default_level: 'active', max_level: 'time-sensitive', sound: '', template_id: '', thread: '',
+  id: '', name: '', default_level: 'active' as Level, max_level: 'time-sensitive' as Level, sound: '', template_id: '', thread: '',
   actions: [] as ChannelAction[], audience: { mode: 'everyone', users: [], groups: [] } as Audience,
 })
 function fill(c: Channel) {
@@ -56,7 +56,7 @@ async function save() {
   busy.value = true
   errors.value = {}
   top.value = ''
-  const body = {
+  const body: ChannelInput = {
     name: form.name.trim(), default_level: form.default_level, max_level: form.max_level, sound: form.sound, template_id: form.template_id,
     thread: form.thread.trim(), actions: dropBlankActions(form.actions).actions, audience: form.audience,
   }

@@ -1,5 +1,5 @@
 // Types the catalog goldens (hub/internal/api/testdata/admin/catalog-*.json, except templates: WP8) against app/api/contract.ts.
-import type { ApiErrorBody, Channel, ChannelAction, Feed, FeedsResponse, Group, Sound, SoundsResponse } from '../../app/api/contract'
+import type { ApiErrorBody, Channel, ChannelAction, ChannelCreate, ChannelInput, Feed, FeedsResponse, Group, GroupCreate, GroupInput, Sound, SoundsResponse } from '../../app/api/contract'
 import { golden } from './foundation'
 import channelsList from '../../../internal/api/testdata/admin/catalog-channels-list.json'
 import channelsCreate from '../../../internal/api/testdata/admin/catalog-channels-create.json'
@@ -22,6 +22,10 @@ import feedsPersonal from '../../../internal/api/testdata/admin/catalog-feeds-ge
 import feedsOverride from '../../../internal/api/testdata/admin/catalog-feeds-override.json'
 import feedsPartial from '../../../internal/api/testdata/admin/catalog-feeds-override-partial.json'
 import feedsReset from '../../../internal/api/testdata/admin/catalog-feeds-override-reset.json'
+import feedsMissing from '../../../internal/api/testdata/admin/catalog-feeds-override-missing-keys.json'
+import feedsPersonalErr from '../../../internal/api/testdata/admin/catalog-feeds-override-personal.json'
+import groupsTrimmed from '../../../internal/api/testdata/admin/catalog-groups-create-trimmed.json'
+import soundsReplace from '../../../internal/api/testdata/admin/catalog-sounds-replace.json'
 import feedsInvalid from '../../../internal/api/testdata/admin/catalog-feeds-override-invalid.json'
 
 // A sender may store an action without some keys (the golden does), and the hub passes the stored array through unchanged.
@@ -49,3 +53,13 @@ golden<Feed>()(feedsOverride)
 golden<Feed>()(feedsPartial)
 golden<Feed>()(feedsReset)
 golden<ApiErrorBody>()(feedsInvalid)
+golden<Group>()(groupsTrimmed)
+golden<Sound>()(soundsReplace)
+golden<ApiErrorBody>()(feedsMissing)
+golden<ApiErrorBody>()(feedsPersonalErr)
+
+// The request bodies the pages send (the pages build them inline, so a renamed field is caught here and by the page tests).
+export const channelPut = { name: 'A', default_level: 'active', max_level: 'critical', sound: '', template_id: '', thread: '', actions: [], audience: { mode: 'everyone', users: [], groups: [] } } satisfies ChannelInput
+export const channelPost = { id: 'a', ...channelPut } satisfies ChannelCreate
+export const groupPut = { members: [] } satisfies GroupInput
+export const groupPost = { id: 'a', members: [] } satisfies GroupCreate

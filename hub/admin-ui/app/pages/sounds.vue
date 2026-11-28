@@ -23,12 +23,14 @@ async function upload() {
   errors.value = {}
   top.value = ''
   if (!file.value) { errors.value = { file: 'Choose a sound file.' }; top.value = 'The sound was not saved. Fix what is marked below and try again.'; return }
+  const sid = id.value.trim()
+  if (!sid) { errors.value = { id: 'Enter an id for the sound.' }; top.value = 'The sound was not saved. Fix what is marked below and try again.'; return }
   busy.value = true
   try {
     // multipart: the browser sets the content type, with its boundary
     const body = new FormData()
     body.append('file', file.value)
-    await api.put<Sound>(`/sounds/${id.value.trim()}`, body)
+    await api.put<Sound>(`/sounds/${encodeURIComponent(sid)}`, body)
     push('Sound saved')
     formEl.value?.reset()
     id.value = ''
