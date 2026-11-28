@@ -90,7 +90,7 @@ export interface SendRequest {
   person: string; channel: string; level: string | null; title: string; body: string
   data: Record<string, unknown> | null; page: { interval_s: number | null; max_retries: number | null }
 }
-export interface MessageDelivery { device_id: string; status: string; error: string }
+export interface MessageDelivery { device_id: string; status: string; error: string | null }
 export interface Message {
   id: string; person: string; channel: string; level: string; status: string; attempts: number
   created_at: Time; acked_at: Time | null; acked_by: string | null; deliveries: MessageDelivery[]
