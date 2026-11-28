@@ -49,7 +49,7 @@ test.beforeAll(async () => {
   const hub = spawn(join(tmp, 'hub'), ['serve'], {
     env: {
       PATH: process.env.PATH ?? '', HOME: tmp,
-      HUB_ID: 'hub_e2e', HUB_RELAY_URL: 'http://' + relayAddr, HUB_ADMIN: 'true', HUB_ADMIN_SPA: 'true', HUB_ADMIN_PASSWORD: PASSWORD,
+      HUB_ID: 'hub_e2e', HUB_RELAY_URL: 'http://' + relayAddr, HUB_ADMIN: 'true', HUB_ADMIN_PASSWORD: PASSWORD,
       HUB_MASTER_KEY: Buffer.from('e2e-master-key-0123456789abcdef!').toString('base64'), HUB_DISPLAY_NAME: 'E2E Hub',
       HUB_PUBLIC_URL: 'https://localhost:' + port, HUB_ADDR: '127.0.0.1:' + port,
       HUB_DB_PATH: join(tmp, 'hub.db'), HUB_KEY_PATH: join(tmp, 'hub.key'),

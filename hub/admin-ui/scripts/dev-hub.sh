@@ -24,7 +24,7 @@ while [ $i -lt 100 ]; do
   i=$((i + 1)); sleep 0.1
 done
 [ -n "${addr:-}" ] || { echo "the stub relay did not start" >&2; exit 1; }
-export HUB_ID=hub_dev HUB_RELAY_URL="http://$addr" HUB_ADMIN=true HUB_ADMIN_SPA=true HUB_ADMIN_PASSWORD=correct-horse-battery
+export HUB_ID=hub_dev HUB_RELAY_URL="http://$addr" HUB_ADMIN=true HUB_ADMIN_PASSWORD=correct-horse-battery
 [ -f "$tmp/master.key" ] || head -c 32 /dev/urandom | base64 >"$tmp/master.key" # kept, so the dev database stays readable
 export HUB_MASTER_KEY="$(cat "$tmp/master.key")" HUB_DISPLAY_NAME="Dev Hub"
 export HUB_PUBLIC_URL="$public" HUB_ADDR=127.0.0.1:8090 HUB_DB_PATH="$tmp/hub.db" HUB_KEY_PATH="$tmp/hub.key"

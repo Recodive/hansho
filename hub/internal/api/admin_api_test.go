@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"io"
 	"io/fs"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -20,6 +21,8 @@ import (
 	"github.com/recodive/hansho/hub/internal/webhook"
 )
 
+const adminPW = "correct horse battery"
+
 // apiBrowser is a stand-in for the admin app in a browser: one cookie, a client address and the CSRF token.
 type apiBrowser struct {
 	e      *env
@@ -30,10 +33,10 @@ type apiBrowser struct {
 
 func (e *env) apiBrowser() *apiBrowser { return &apiBrowser{e: e, addr: "192.0.2.10:5000"} }
 
-// newAPIEnv is an admin env serving the app from ui (the SPA preview switch on).
+// newAPIEnv is an admin env serving the app from ui.
 func newAPIEnv(t *testing.T, ui fs.FS) *env {
 	t.Helper()
-	e := newEnvCfg(t, func(c *config.Config) { c.Admin, c.AdminPassword, c.AdminSPA = true, adminPW, true })
+	e := newEnvCfg(t, func(c *config.Config) { c.Admin, c.AdminPassword = true, adminPW })
 	e.h = New(Deps{Cfg: e.cfg, Store: e.st, Key: e.hubKey, Relay: e.relay, Now: e.clk.Now, AdminUI: ui,
 		Webhooks: webhook.New(e.st, e.cfg.WebhookURL, e.cfg.WebhookSecret, nil, e.clk.Now)})
 	return e
@@ -269,7 +272,7 @@ func TestAdminAPISessionChecks(t *testing.T) {
 	adminGolden(t, "session-signed-out", w.Body.Bytes(), nil)
 
 	// A password change signs everybody out: the key derives from the password.
-	e2 := newEnvCfg(t, func(c *config.Config) { c.Admin, c.AdminPassword, c.AdminSPA = true, adminPW+"!", true })
+	e2 := newEnvCfg(t, func(c *config.Config) { c.Admin, c.AdminPassword = true, adminPW+"!" })
 	b2 := e2.apiBrowser()
 	b2.cookie = good
 	if b2.do("GET", "/admin/api/session", nil, nil).Code != 401 {
@@ -494,15 +497,45 @@ func TestAdminAPIShell(t *testing.T) {
 	}
 }
 
-func TestAdminAPIHTMLAdminStays(t *testing.T) {
-	e := newAdminEnv(t) // the preview switch is off: the HTML admin answers, the API sits beside it
-	if w := e.do("GET", "/admin/login", nil, nil); w.Code != 200 || !strings.Contains(w.Body.String(), "<form") {
-		t.Errorf("HTML login: %d", w.Code)
+// The SPA is the only admin: no HTML page of the old one is left, and the shell answers at the old sign-in path.
+func TestAdminAPIFontAndNoHTMLAdmin(t *testing.T) {
+	e := newAPIEnv(t, testUI)
+	if w := e.do("GET", "/admin/login", nil, nil); w.Code != 200 || strings.Contains(w.Body.String(), "<form") {
+		t.Errorf("shell at /admin/login: %d", w.Code)
+	}
+	if w := e.do("POST", "/admin/login", nil, map[string]string{"Origin": "https://hub.example.com"}); w.Code != 405 {
+		t.Errorf("the old sign-in form post: %d, want 405", w.Code)
 	}
 	apiErr(t, e.do("GET", "/admin/api/session", nil, nil), 401, "signed_out")
 	if w := e.do("GET", "/_hub/body-700.woff2", nil, nil); w.Code != 200 || w.Header().Get("Content-Type") != "font/woff2" || w.Body.Len() != 17524 {
 		t.Errorf("700 font: %d %d", w.Code, w.Body.Len())
 	}
+}
+
+func channelBody(name, max string, aud any) map[string]any {
+	m := map[string]any{"name": name, "default_level": "active", "max_level": max}
+	if aud != nil {
+		m["audience"] = aud
+	}
+	return m
+}
+
+func checkAdminHeaders(t *testing.T, w *httptest.ResponseRecorder, what string) {
+	t.Helper()
+	h := w.Header()
+	if h.Get("Cache-Control") != "no-store" || h.Get("X-Frame-Options") != "DENY" || h.Get("X-Content-Type-Options") != "nosniff" ||
+		!strings.Contains(h.Get("Content-Security-Policy"), "frame-ancestors 'none'") {
+		t.Errorf("%s: missing security headers: %v", what, h)
+	}
+}
+
+// captureLog sends the hub's log to a buffer for the test.
+func captureLog(t *testing.T) *bytes.Buffer {
+	t.Helper()
+	var buf bytes.Buffer
+	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, nil)))
+	t.Cleanup(func() { slog.SetDefault(slog.New(slog.NewTextHandler(io.Discard, nil))) })
+	return &buf
 }
 
 var (

@@ -160,7 +160,7 @@ func TestAdminAPIPeople(t *testing.T) {
 
 func TestAdminAPIDisplayNameEditFlag(t *testing.T) {
 	e := newEnvCfg(t, func(c *config.Config) {
-		c.Admin, c.AdminPassword, c.AdminSPA, c.AllowDisplayNameEdit = true, adminPW, true, true
+		c.Admin, c.AdminPassword, c.AllowDisplayNameEdit = true, adminPW, true
 	})
 	e.h = New(Deps{Cfg: e.cfg, Store: e.st, Key: e.hubKey, Relay: e.relay, Now: e.clk.Now, AdminUI: testUI,
 		Webhooks: webhook.New(e.st, e.cfg.WebhookURL, e.cfg.WebhookSecret, nil, e.clk.Now)})
