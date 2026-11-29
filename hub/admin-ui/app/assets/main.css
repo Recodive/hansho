@@ -45,7 +45,7 @@ main:focus{outline:none}
 .sr,.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* Page frame */
-header,main,.foot{width:100%;max-width:44rem;margin-inline:auto}
+header,main,.foot{width:100%;max-width:48rem;margin-inline:auto}
 header{padding:1.25rem 1.25rem 0}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 .brand{display:inline-flex;align-items:center;gap:.75rem;color:var(--hi);text-decoration:none;min-width:0}
@@ -57,8 +57,8 @@ nav a{display:inline-block;padding:.5rem 0;text-decoration:none;border-bottom:3p
 nav a:hover{border-bottom-color:var(--line)}
 nav a[aria-current=page]{border-bottom-color:var(--hi)}
 main{flex:1;padding:2rem 1.25rem 3rem}
-footer{padding:1.25rem;color:var(--dim);font-size:.95rem;border-top:2px solid var(--line)}
-.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1.5rem}
+footer{padding:1.25rem 0;color:var(--dim);font-size:.95rem;border-top:2px solid var(--line)}
+.foot{padding-inline:1.25rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1.5rem}
 h1{font:800 clamp(2rem,8vw,3.25rem)/1 var(--display);text-transform:uppercase;letter-spacing:.01em;margin:0 0 1rem;overflow-wrap:anywhere}
 h2{font:800 1.5rem/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase;margin:2.5rem 0 1rem;overflow-wrap:anywhere}
 .lead{color:var(--dim);max-width:36rem;margin:0 0 2rem}
@@ -110,6 +110,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:2
 .btn.danger{background:transparent;color:var(--hi-text);border-color:var(--hi)}
 .btn.danger:hover{background:var(--hi);color:var(--on-hi)}
 .row{display:flex;flex-wrap:wrap;gap:.75rem}
+.row.fields{align-items:flex-end;margin-bottom:1rem}
+.row.fields .field{flex:1 1 16rem;margin:0}
 .error,.warn,.ok{border-left:4px solid var(--hi);background:var(--card);padding:.8rem 1rem;margin:0 0 1.5rem;max-width:34rem}
 .ok{border-left-color:var(--ok)}
 .warn strong{color:var(--hi-text)}
@@ -135,10 +137,11 @@ dd{margin:0}
 .uses{margin-bottom:1.5rem}
 .uses li{margin-bottom:.5rem}
 table{width:100%;border-collapse:collapse}
-.tablewrap{overflow-x:auto;margin:0 0 1.5rem}
-.tablewrap>table.feeds{min-width:46rem}
+.tablewrap{position:relative;overflow-x:auto;margin:0 0 1.5rem}
+.tablewrap>table.feeds{min-width:40rem}
 th,td{text-align:left;padding:.55rem .75rem .55rem 0;border-top:2px solid var(--line);vertical-align:middle}
-.feeds td:first-child{min-width:14rem}
+.feeds td:first-child{overflow-wrap:anywhere}
+.feeds td:last-child{white-space:nowrap;padding-right:0}
 h1 code{font-size:.4em;letter-spacing:0;border:0;background:transparent;color:var(--dim);padding:0;vertical-align:middle;text-transform:none}
 th{font:800 .95rem/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--bronze);border-top:0}
 .logo{margin-top:.5rem;border:2px solid var(--line);background:var(--card);object-fit:contain}

@@ -68,9 +68,9 @@ await load()
         <button type="button" class="btn danger" :aria-label="`Remove ${p.name}`" @click="removing = p">Remove</button>
       </div>
       <p class="meta">Paired {{ formatTime(p.paired_at) }}</p>
-      <form class="row" @submit.prevent="save(p)">
+      <form class="row fields" @submit.prevent="save(p)">
         <FormField :id="`dn-${p.name}`" label="Display name" :hint="data.display_name_edit ? 'People can also change this in the app.' : undefined" :error="errors[p.name]">
-          <template #default="f"><input v-bind="f" v-model="names[p.name]" maxlength="160" :placeholder="`Shown to others instead of ${p.name}`"></template>
+          <template #default="f"><input v-bind="f" v-model="names[p.name]" type="text" maxlength="160" :placeholder="`Shown to others instead of ${p.name}`"></template>
         </FormField>
         <button class="btn">Save</button>
       </form>
