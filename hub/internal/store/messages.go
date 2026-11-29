@@ -44,6 +44,7 @@ type Message struct {
 	PageAck        string // PageAckAny or PageAckEach
 	AckedBy        string // external user id that acknowledged it
 	AckedByName    string // the acknowledger's display name when they did, "" if they had none
+	SeriesID       string // sender-chosen series of this message, "" = none
 }
 
 // How a page is acknowledged.
@@ -62,7 +63,7 @@ type Delivery struct {
 }
 
 const messageCols = `id, external_user_id, channel_id, level, status, page_interval_s, page_max_retries, attempts,
-	next_attempt_at, created_at, acked_at, collapse_id, sound, payload_wrapped, send_id, page_ack, acked_by, acked_by_name`
+	next_attempt_at, created_at, acked_at, collapse_id, sound, payload_wrapped, send_id, page_ack, acked_by, acked_by_name, series_id`
 
 func scanMessage(sc interface{ Scan(...any) error }) (Message, error) {
 	var m Message
@@ -70,7 +71,7 @@ func scanMessage(sc interface{ Scan(...any) error }) (Message, error) {
 	var acked sql.NullInt64
 	err := sc.Scan(&m.ID, &m.ExternalUserID, &m.ChannelID, &m.Level, &m.Status, &m.PageIntervalS, &m.PageMaxRetries,
 		&m.Attempts, &next, &created, &acked, &m.CollapseID, &m.Sound, &m.PayloadWrapped,
-		&m.SendID, &m.PageAck, &m.AckedBy, &m.AckedByName)
+		&m.SendID, &m.PageAck, &m.AckedBy, &m.AckedByName, &m.SeriesID)
 	if err != nil {
 		return m, err
 	}
@@ -85,10 +86,10 @@ func (s *Store) CreateMessage(m Message, ds []Delivery) error {
 		return err
 	}
 	defer tx.Rollback()
-	_, err = tx.Exec(`INSERT INTO messages(`+messageCols+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+	_, err = tx.Exec(`INSERT INTO messages(`+messageCols+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		m.ID, m.ExternalUserID, m.ChannelID, m.Level, m.Status, m.PageIntervalS, m.PageMaxRetries, m.Attempts,
 		unix(m.NextAttemptAt), unix(m.CreatedAt), nullUnix(m.AckedAt), m.CollapseID, m.Sound, m.PayloadWrapped,
-		m.SendID, m.PageAck, m.AckedBy, m.AckedByName)
+		m.SendID, m.PageAck, m.AckedBy, m.AckedByName, m.SeriesID)
 	if err != nil {
 		return err
 	}
@@ -173,6 +174,18 @@ func (s *Store) TransitionMessage(id, from, to string) (bool, error) {
 	}
 	n, err := res.RowsAffected()
 	return n > 0, err
+}
+
+// ExpireSeriesPages stops the retries of the pages of a series that a newer message (except) replaced: the user's
+// pages in this channel and series that are still paging. It returns how many it ended.
+func (s *Store) ExpireSeriesPages(userID, channelID, seriesID, except string) (int, error) {
+	res, err := s.exec(`UPDATE messages SET status = ? WHERE external_user_id = ? AND channel_id = ? AND series_id = ?
+		AND id != ? AND level = 'page' AND status = ?`, MsgExpired, userID, channelID, seriesID, except, MsgPaging)
+	if err != nil {
+		return 0, err
+	}
+	n, err := res.RowsAffected()
+	return int(n), err
 }
 
 // ScheduleMessage sets when a message is next due.

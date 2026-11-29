@@ -34,6 +34,7 @@ type sendRequest struct {
 	Sound           string          `json:"sound"`
 	Actions         json.RawMessage `json:"actions"`
 	CollapseID      string          `json:"collapse_id"`
+	SeriesID        string          `json:"series_id"`
 	Page            *sendPage       `json:"page"`
 }
 
@@ -126,6 +127,14 @@ func (s *server) send(ctx context.Context, req sendRequest) (string, []recipient
 			return "", nil, badField("collapse_id", "printable ASCII without spaces")
 		}
 	}
+	if len(req.SeriesID) > maxCollapseIDLen {
+		return "", nil, badField("series_id", "at most 64 bytes")
+	}
+	for i := 0; i < len(req.SeriesID); i++ {
+		if c := req.SeriesID[i]; c <= ' ' || c > '~' {
+			return "", nil, badField("series_id", "printable ASCII without spaces")
+		}
+	}
 	if req.ImageURL != "" && !isHTTPSURL(req.ImageURL) {
 		return "", nil, badField("image_url", "must be an https URL with a host")
 	}
@@ -184,7 +193,7 @@ func (s *server) send(ctx context.Context, req sendRequest) (string, []recipient
 			TemplateID: templateID, Data: data, Actions: actions, Channel: ch.ID, Level: lvl,
 			Sound: soundFile, Page: lvl == level.Page,
 		},
-		CollapseID: req.CollapseID, Sound: soundFile,
+		CollapseID: req.CollapseID, Sound: soundFile, SeriesID: req.SeriesID,
 	}
 	if lvl == level.Page && req.Page != nil {
 		if iv := req.Page.IntervalS; iv != nil {

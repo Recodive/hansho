@@ -165,6 +165,7 @@ func TestSendValidation(t *testing.T) {
 	for field, bad := range map[string][]any{
 		"image_url":   {"http://example.com/i.png", "javascript:alert(1)", "https://", "//example.com/i.png", "data:image/png;base64,AA=="},
 		"collapse_id": {"has space", "tab\there", "nl\n", "del\x7f", "caf\xc3\xa9"},
+		"series_id":   {"has space", "tab\there", "del\x7f", "caf\xc3\xa9", strings.Repeat("s", 65)},
 	} {
 		for _, v := range bad {
 			m := msg("alice", "ops")

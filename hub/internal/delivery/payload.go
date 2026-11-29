@@ -39,6 +39,10 @@ type Plaintext struct {
 	Page bool `json:"page,omitempty"`
 	// AckedByOther is set on a cancel only when another recipient acknowledged the page. Never an external user id.
 	AckedByOther *AckedByOther `json:"acked_by_other,omitempty"`
+	// SeriesID and SentAt (unix seconds) are set for a message in a series. The app shows only the newest of a series in its
+	// inbox, ordered by SentAt, and keeps the earlier ones as history.
+	SeriesID string `json:"series_id,omitempty"`
+	SentAt   int64  `json:"sent_at,omitempty"`
 }
 
 // AckedByOther says that someone else acknowledged a page; Name is their display name, omitted when they have none.
