@@ -93,12 +93,11 @@ After an import `source` and `content_base64` are unset, so the first apply uplo
 
 ## Marking
 
-Every write the provider makes carries `X-Hansho-Managed-By: terraform`, so the hub admin shows the object as managed and
-refuses edits until someone takes it over. Terraform only writes when it finds a difference, so the mark follows diffs:
-an object stays unmarked until Terraform next changes it (a provider upgrade does not re-mark it), and an object taken
-over in the admin and left equal to your config is not marked again. To mark an object now, change a field in the
-configuration (for a template, its body) and apply. `terraform apply -replace` does not work as a workaround: it deletes
-first, which fails with 409 `in_use` for a template or sound that a channel uses.
+Every request the provider makes carries `X-Hansho-Managed-By: terraform`, so the hub admin shows the object as managed and
+refuses edits until someone takes it over. A write marks the object, and so does a read: a hub from 0.2.9 marks an
+unmarked channel, group, template or sound that Terraform reads, so a refresh or plan locks everything in your state
+even when nothing differs. A mark that is already there stays. An object taken over in the admin is marked again by the
+next plan. Older hubs mark on writes only (a changed field).
 
 ## Development
 

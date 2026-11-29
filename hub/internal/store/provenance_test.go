@@ -208,3 +208,24 @@ func TestFeedsHaveOneAudienceExpression(t *testing.T) {
 		t.Error("a second audience COALESCE")
 	}
 }
+
+// A read by a named sender marks an unmarked object (Terraform's refresh locks what it tracks); a mark already set stays.
+func TestAdoptManagedBy(t *testing.T) {
+	st := openTest(t)
+	if err := st.UpsertChannel(Channel{ID: "ops", Name: "Ops", DefaultLevel: "active", MaxLevel: "page"}, By{}); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.AdoptManagedBy("channels", "ops", "terraform"); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.UpsertChannel(Channel{ID: "ops", Name: "Edit", DefaultLevel: "active", MaxLevel: "page"}, ByAdmin); !errors.Is(err, ErrManaged) {
+		t.Fatalf("admin write after adopt: %v", err)
+	}
+	if err := st.AdoptManagedBy("channels", "ops", "other"); err != nil {
+		t.Fatal(err)
+	}
+	c, _ := st.GetChannel("ops")
+	if c.ManagedBy != "terraform" {
+		t.Errorf("mark = %q, want terraform kept", c.ManagedBy)
+	}
+}
