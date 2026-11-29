@@ -4,6 +4,8 @@ import (
 	"context"
 	"crypto/ed25519"
 	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -33,12 +35,19 @@ type EnqueueInput struct {
 	PageMaxRetries *int   // level page only; nil = default
 	SendID         string // shared by the messages of one send
 	PageAck        string // level page only: store.PageAckAny or PageAckEach; "" = each
+	SeriesID       string // sender-chosen series, "" = none
 }
 
 // EnqueueResult is the stored message and its initial deliveries.
 type EnqueueResult struct {
 	Message    store.Message
 	Deliveries []store.Delivery
+}
+
+// SeriesCollapseID is the collapse id (at most 64 printable ASCII bytes) of every message of a series in a channel.
+func SeriesCollapseID(channelID, seriesID string) string {
+	sum := sha256.Sum256([]byte(channelID + "\x00" + seriesID))
+	return "s_" + hex.EncodeToString(sum[:16])
 }
 
 func randomPairingKey() []byte {
@@ -56,6 +65,13 @@ func randomPairingKey() []byte {
 func Enqueue(ctx context.Context, st *store.Store, wh *webhook.Dispatcher, cfg config.Config, key ed25519.PrivateKey, now func() time.Time, in EnqueueInput) (EnqueueResult, error) {
 	if !level.Valid(in.Level) {
 		return EnqueueResult{}, fmt.Errorf("delivery: unknown level %q", in.Level)
+	}
+	if in.SeriesID != "" {
+		in.Plaintext.SeriesID, in.Plaintext.SentAt = in.SeriesID, now().Unix()
+		if in.CollapseID == "" {
+			// One banner per series: the next message replaces it in the tray.
+			in.CollapseID = SeriesCollapseID(in.Channel.ID, in.SeriesID)
+		}
 	}
 	pt, err := json.Marshal(in.Plaintext)
 	if err != nil {
@@ -92,7 +108,7 @@ func Enqueue(ctx context.Context, st *store.Store, wh *webhook.Dispatcher, cfg c
 	m := store.Message{
 		ID: msgID, ExternalUserID: in.ExternalUserID, ChannelID: in.Channel.ID, Level: in.Level,
 		Status: store.MsgQueued, NextAttemptAt: t, CreatedAt: t, CollapseID: in.CollapseID,
-		Sound: in.Sound, PayloadWrapped: wrapped,
+		Sound: in.Sound, PayloadWrapped: wrapped, SeriesID: in.SeriesID,
 	}
 	if in.Level == level.Page {
 		m.PageIntervalS, m.PageMaxRetries = in.PageIntervalS, DefaultPageMaxRetries
@@ -118,6 +134,12 @@ func Enqueue(ctx context.Context, st *store.Store, wh *webhook.Dispatcher, cfg c
 	}
 	if err := st.CreateMessage(m, dels); err != nil {
 		return EnqueueResult{}, err
+	}
+	if in.SeriesID != "" {
+		// A newer message of the series ends the retries of an earlier page of it.
+		if _, err := st.ExpireSeriesPages(m.ExternalUserID, m.ChannelID, m.SeriesID, m.ID); err != nil {
+			return EnqueueResult{}, err
+		}
 	}
 	if len(dels) == 0 {
 		emit(ctx, wh, webhook.EventMessageUndeliverable, map[string]any{
