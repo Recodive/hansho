@@ -1,0 +1,7 @@
+{
+  "error": "invalid_request",
+  "fields": {
+    "id": "Use letters, numbers, dashes and underscores only, starting with a letter or number, at most 64 characters."
+  },
+  "message": "The group was not saved."
+}

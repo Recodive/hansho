@@ -1,0 +1,8 @@
+{
+  "id": "ops",
+  "managed_by": "terraform",
+  "members": [
+    "alex"
+  ],
+  "used_by": []
+}

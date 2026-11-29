@@ -1,9 +1,16 @@
 package provider
 
 import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"sync/atomic"
+	"time"
+
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	hansho "github.com/recodive/hansho/sdk/go"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -258,4 +265,43 @@ func TestProviderConfig(t *testing.T) {
 			ExpectError: regexp.MustCompile(`Missing endpoint`),
 		}},
 	})
+}
+
+func TestManagedByHeader(t *testing.T) {
+	hub, url := newFakeHub(t, "k")
+	c, ctx := newClient(url, "k"), context.Background()
+	if err := c.PutChannel(ctx, "ops", hansho.Channel{Name: "Ops"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.DeleteChannel(ctx, "ops"); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"PUT terraform", "DELETE terraform"}
+	if fmt.Sprint(hub.managed) != fmt.Sprint(want) {
+		t.Errorf("requests = %v, want %v", hub.managed, want)
+	}
+}
+
+func TestNoRedirect(t *testing.T) {
+	var leaked atomic.Bool
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		leaked.Store(true)
+	}))
+	defer other.Close()
+	hub := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, other.URL, http.StatusTemporaryRedirect)
+	}))
+	defer hub.Close()
+	if err := newClient(hub.URL, "k").PutChannel(context.Background(), "ops", hansho.Channel{Name: "Ops"}); err == nil {
+		t.Error("a 307 was not reported as an error")
+	}
+	if leaked.Load() {
+		t.Error("the redirect was followed")
+	}
+}
+
+func TestClientTimeout(t *testing.T) {
+	if d := httpClient().Timeout; d != 30*time.Second {
+		t.Errorf("timeout = %v, want 30s", d)
+	}
 }

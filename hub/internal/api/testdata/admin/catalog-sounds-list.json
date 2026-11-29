@@ -1,0 +1,12 @@
+{
+  "sounds": [
+    {
+      "content_type": "audio/x-caf",
+      "id": "ding",
+      "managed_by": "",
+      "sha256_prefix": "2d28d9149d0e",
+      "size": 72,
+      "used_by": []
+    }
+  ]
+}

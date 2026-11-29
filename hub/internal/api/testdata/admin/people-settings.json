@@ -1,0 +1,109 @@
+{
+  "logo": false,
+  "settings": [
+    {
+      "env": [
+        "HUB_DISPLAY_NAME"
+      ],
+      "name": "Display name",
+      "note": "What people see in the app as the sender.",
+      "value": "Example Hub"
+    },
+    {
+      "env": [
+        "HUB_PUBLIC_URL"
+      ],
+      "name": "Public address",
+      "note": "The address of this hub on the internet. Pair codes and the app use it.",
+      "value": "https://hub.example.com"
+    },
+    {
+      "env": [
+        "HUB_ID"
+      ],
+      "name": "Hub id",
+      "note": "Given by the relay when the hub was registered.",
+      "value": "Not set"
+    },
+    {
+      "env": [
+        "HUB_RELAY_URL"
+      ],
+      "name": "Relay",
+      "note": "The service that hands notifications to Apple.",
+      "value": ""
+    },
+    {
+      "env": [
+        "HUB_HOME_URL"
+      ],
+      "name": "Project site",
+      "note": "Where the hub's status page and the template builder link to.",
+      "value": "https://hansho.app"
+    },
+    {
+      "env": [
+        "HUB_LOGO_FILE",
+        "HUB_LOGO_URL"
+      ],
+      "name": "Logo",
+      "note": "A PNG, 64 to 1024 pixels each way, at most 256 KB. Without one the app shows the first letter of the name.",
+      "value": "Not set"
+    },
+    {
+      "env": [
+        "HUB_WEBHOOK_URL"
+      ],
+      "name": "Webhook address",
+      "note": "Where the hub reports events to your software. Only the host is shown here.",
+      "value": "backend.example.com"
+    },
+    {
+      "env": [
+        "HUB_WEBHOOK_SECRET"
+      ],
+      "name": "Webhook signing secret",
+      "note": "Lets your software check that a webhook came from this hub.",
+      "value": "Set (never shown)"
+    },
+    {
+      "env": [
+        "HUB_ALLOW_DISPLAY_NAME_EDIT"
+      ],
+      "name": "People can edit their display name",
+      "note": "When on, a person can change their own display name in the app. You can always set it here, on the People page, or through the API.",
+      "value": "Off"
+    },
+    {
+      "env": [
+        "HUB_LA_ENCRYPT"
+      ],
+      "name": "Encrypted Live Activities",
+      "note": "When on, the content of a Live Activity is encrypted on its way to the phone.",
+      "value": "Off"
+    },
+    {
+      "env": [
+        "HUB_ADMIN",
+        "HUB_ADMIN_PASSWORD"
+      ],
+      "name": "Admin pages",
+      "note": "These pages. The password is never shown.",
+      "value": "On"
+    },
+    {
+      "env": [
+        "HUB_KEY_PATH"
+      ],
+      "name": "Pairing fingerprint",
+      "note": "Identifies this hub's key. People can compare it with the one the app shows. It comes from the key file, which stays as it is.",
+      "value": "…"
+    },
+    {
+      "env": [],
+      "name": "Build",
+      "note": "The program this hub is running.",
+      "value": "…"
+    }
+  ]
+}

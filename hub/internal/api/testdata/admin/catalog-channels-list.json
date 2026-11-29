@@ -1,0 +1,56 @@
+{
+  "channels": [
+    {
+      "actions": [
+        {
+          "ack": true,
+          "id": "ack",
+          "kind": "",
+          "title": "Acknowledge",
+          "url": ""
+        }
+      ],
+      "audience": {
+        "groups": [
+          "oncall"
+        ],
+        "mode": "only",
+        "users": [
+          "alex",
+          "bob"
+        ]
+      },
+      "default_level": "active",
+      "id": "alerts",
+      "managed_by": "",
+      "max_level": "critical",
+      "name": "Alerts",
+      "sound": "",
+      "template_id": "",
+      "thread": ""
+    },
+    {
+      "actions": [
+        {
+          "ack": false,
+          "id": "x",
+          "kind": "custom",
+          "title": "X"
+        }
+      ],
+      "audience": {
+        "groups": [],
+        "mode": "everyone",
+        "users": []
+      },
+      "default_level": "active",
+      "id": "api-set",
+      "managed_by": "",
+      "max_level": "critical",
+      "name": "Api renamed",
+      "sound": "",
+      "template_id": "",
+      "thread": ""
+    }
+  ]
+}

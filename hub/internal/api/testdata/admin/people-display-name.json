@@ -1,0 +1,17 @@
+{
+  "devices": [
+    {
+      "joined_at": "2023-11-14T22:13:20Z",
+      "name": "Alice's iPhone",
+      "platform": "ios"
+    },
+    {
+      "joined_at": "2023-11-14T22:13:21Z",
+      "name": "Alice's Watch",
+      "platform": "ios"
+    }
+  ],
+  "display_name": "Álice M.",
+  "name": "alice",
+  "paired_at": "2023-11-14T22:13:20Z"
+}

@@ -1,0 +1,9 @@
+{
+  "error": "invalid_request",
+  "fields": {
+    "audience.groups": "A group you picked does not exist any more. Untick it, or make it again on the Groups page.",
+    "template_id": "That template does not exist. Choose another one, or none.",
+    "title": "Keep the title to 64 bytes or fewer."
+  },
+  "message": "The feed was not saved."
+}

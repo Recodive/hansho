@@ -1,0 +1,21 @@
+{
+  "lowered_from": null,
+  "message": {
+    "acked_at": null,
+    "acked_by": null,
+    "attempts": 0,
+    "channel": "alerts",
+    "created_at": "2023-11-14T22:13:20Z",
+    "deliveries": [
+      {
+        "device_id": "dev_…",
+        "error": null,
+        "status": "queued"
+      }
+    ],
+    "id": "msg_…",
+    "level": "time-sensitive",
+    "person": "alex",
+    "status": "queued"
+  }
+}

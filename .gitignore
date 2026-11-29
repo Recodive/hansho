@@ -2,6 +2,8 @@
 /hub/hub
 /hub/*.db
 /hub/*.key
+/hub/internal/api/admin_dist/*
+!/hub/internal/api/admin_dist/.gitkeep
 # Secrets and local databases, at any depth
 *.key
 *.db

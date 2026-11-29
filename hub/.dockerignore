@@ -2,3 +2,7 @@
 *.db-shm
 *.db-wal
 *.key
+admin-ui/node_modules
+admin-ui/.nuxt
+admin-ui/.output
+internal/api/admin_dist

@@ -129,7 +129,7 @@ func TestChannelDeletedWhilePagingExpires(t *testing.T) {
 	if len(f.relay.Pushes()) != 2 {
 		t.Fatal("setup")
 	}
-	if ok, err := f.st.DeleteChannel("ops", f.clk.Now()); err != nil || !ok {
+	if ok, err := f.st.DeleteChannel("ops", f.clk.Now(), store.By{}); err != nil || !ok {
 		t.Fatal(err)
 	}
 	f.clk.Advance(120 * time.Second)
@@ -149,7 +149,7 @@ func TestChannelDeletedBeforeFirstSendStillDelivers(t *testing.T) {
 	f := newFixture(t)
 	f.pairing("p1", "alice", "phone")
 	m := f.enqueue("alice", "active").Message
-	f.st.DeleteChannel("ops", f.clk.Now())
+	f.st.DeleteChannel("ops", f.clk.Now(), store.By{})
 	f.run()
 	if got := f.msg(m.ID); got.Status != store.MsgDelivered {
 		t.Fatalf("queued message to a since-deleted channel: %s", got.Status)

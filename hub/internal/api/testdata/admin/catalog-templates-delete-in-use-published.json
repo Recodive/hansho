@@ -1,0 +1,12 @@
+{
+  "error": "in_use",
+  "message": "Channels or feeds still use this template.",
+  "used_by": [
+    {
+      "external_user_id": "",
+      "id": "pub",
+      "kind": "feed",
+      "name": "Pub"
+    }
+  ]
+}

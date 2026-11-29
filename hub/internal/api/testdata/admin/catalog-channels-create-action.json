@@ -1,0 +1,7 @@
+{
+  "error": "invalid_request",
+  "fields": {
+    "actions[0].url": "A link button needs a link that starts with https://"
+  },
+  "message": "The channel was not saved."
+}

@@ -114,7 +114,7 @@ func newFixture(t *testing.T) *fixture {
 	wh := webhook.New(st, cfg.WebhookURL, []byte("s"), nil, clk.Now)
 	f := &fixture{t: t, st: st, relay: fr, wh: wh, clk: clk, hubKey: hubKey, cfg: cfg, keys: map[string][]byte{}}
 	f.w = NewWorker(st, fr, wh, cfg, hubKey, clk.Now)
-	if err := st.UpsertChannel(store.Channel{ID: "ops", Name: "Ops", DefaultLevel: "active", MaxLevel: "page", Thread: "ops-thread"}); err != nil {
+	if err := st.UpsertChannel(store.Channel{ID: "ops", Name: "Ops", DefaultLevel: "active", MaxLevel: "page", Thread: "ops-thread"}, store.By{}); err != nil {
 		t.Fatal(err)
 	}
 	return f

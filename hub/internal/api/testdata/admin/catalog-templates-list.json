@@ -1,0 +1,11 @@
+{
+  "templates": [
+    {
+      "id": "status",
+      "managed_by": "",
+      "nodes": 2,
+      "used_by": [],
+      "version": 2
+    }
+  ]
+}

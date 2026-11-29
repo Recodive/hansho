@@ -22,6 +22,7 @@ type fakeHub struct {
 	templates map[string]fakeTemplate
 	sounds    map[string]map[string]any
 	puts      map[string]int // PUT count per "kind/id"
+	managed   []string       // "METHOD value" of X-Hansho-Managed-By, one per request
 }
 
 type fakeTemplate struct {
@@ -48,6 +49,7 @@ func reply(w http.ResponseWriter, code int, v any) {
 func (h *fakeHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	h.managed = append(h.managed, r.Method+" "+r.Header.Get("X-Hansho-Managed-By"))
 	if r.Header.Get("Authorization") != "Bearer "+h.key {
 		reply(w, 401, map[string]string{"error": "unauthorized"})
 		return

@@ -19,6 +19,7 @@
     { "matchFileNames": ["sdk/rust/**", "sdk/examples/rust/**"], "groupName": "Rust SDK" },
     { "matchFileNames": ["sdk/node/**", "sdk/examples/node/**"], "groupName": "Node SDK" },
     { "matchFileNames": ["hub/**"], "groupName": "hub" },
+    { "matchFileNames": ["hub/admin-ui/**"], "groupName": "Hub admin UI", "rangeStrategy": "pin" },
     {
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["minor", "patch", "digest"],

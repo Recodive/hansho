@@ -1,0 +1,8 @@
+{
+  "error": "invalid_request",
+  "fields": {
+    "audience": "Send this value, or null to use the publisher's.",
+    "template_id": "Send this value, or null to use the publisher's."
+  },
+  "message": "The feed was not saved."
+}

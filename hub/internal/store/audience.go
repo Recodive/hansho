@@ -140,15 +140,23 @@ func (s *Store) ActiveUsers() ([]string, error) {
 	return out, rows.Err()
 }
 
-// PutGroup creates a group or replaces all its members.
-func (s *Store) PutGroup(id string, members []string) error {
+// PutGroup creates a group or replaces all its members. ErrManaged when by is the admin and the group is marked; the
+// members are then untouched.
+func (s *Store) PutGroup(id string, members []string, by By) error {
 	tx, err := s.db.Begin()
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
-	if _, err := tx.Exec(`INSERT INTO groups(id, created_at) VALUES (?, ?) ON CONFLICT(id) DO NOTHING`, id, unix(s.Now())); err != nil {
+	res, err := tx.Exec(`INSERT INTO groups(id, created_at, managed_by) VALUES (?, ?, ?)
+		ON CONFLICT(id) DO UPDATE SET managed_by = excluded.managed_by`+guard+`groups.managed_by = ''`, id, unix(s.Now()), by.mark(), by.Admin)
+	if err != nil {
 		return err
+	}
+	if n, err := res.RowsAffected(); err != nil {
+		return err
+	} else if n == 0 {
+		return ErrManaged // the only reason an upsert changes no row
 	}
 	if _, err := tx.Exec(`DELETE FROM group_members WHERE group_id = ?`, id); err != nil {
 		return err
@@ -188,13 +196,14 @@ func (s *Store) GetGroup(id string) ([]string, error) {
 
 // Group is a named list of external user ids.
 type Group struct {
-	ID      string
-	Members []string
+	ID        string
+	Members   []string
+	ManagedBy string
 }
 
 // ListGroups returns all groups ordered by id, members sorted.
 func (s *Store) ListGroups() ([]Group, error) {
-	rows, err := s.query(`SELECT g.id, m.external_user_id FROM groups g
+	rows, err := s.query(`SELECT g.id, m.external_user_id, g.managed_by FROM groups g
 		LEFT JOIN group_members m ON m.group_id = g.id ORDER BY g.id, m.external_user_id`)
 	if err != nil {
 		return nil, err
@@ -204,11 +213,12 @@ func (s *Store) ListGroups() ([]Group, error) {
 	for rows.Next() {
 		var id string
 		var member sql.NullString
-		if err := rows.Scan(&id, &member); err != nil {
+		var managed string
+		if err := rows.Scan(&id, &member, &managed); err != nil {
 			return nil, err
 		}
 		if len(out) == 0 || out[len(out)-1].ID != id {
-			out = append(out, Group{ID: id, Members: []string{}})
+			out = append(out, Group{ID: id, Members: []string{}, ManagedBy: managed})
 		}
 		if member.Valid {
 			g := &out[len(out)-1]
@@ -219,12 +229,7 @@ func (s *Store) ListGroups() ([]Group, error) {
 }
 
 // DeleteGroup removes a group and its members; false if it does not exist. An audience that still names it
-// simply matches nobody through it.
-func (s *Store) DeleteGroup(id string) (bool, error) {
-	res, err := s.exec(`DELETE FROM groups WHERE id = ?`, id)
-	if err != nil {
-		return false, err
-	}
-	n, err := res.RowsAffected()
-	return n > 0, err
+// simply matches nobody through it. ErrManaged when by is the admin and the group is marked.
+func (s *Store) DeleteGroup(id string, by By) (bool, error) {
+	return s.write(by, "groups", "", id, `DELETE FROM groups WHERE id = ? AND (NOT ? OR managed_by = '')`, id, by.Admin)
 }

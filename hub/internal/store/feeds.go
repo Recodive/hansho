@@ -17,10 +17,24 @@ type Feed struct {
 	Effective      Audience  // read side only: Audience, else the channel's, else everyone
 	DataJSON       string    // compact JSON, signed byte for byte
 	UpdatedAt      time.Time
+
+	// Admin overrides: nil = none, the publisher's value applies. Title, TemplateID and Audience stay the published ones.
+	AdminTitle, AdminTemplateID *string
+	AdminAudience               *Audience
+	// Read side only: the override if there is one, else the published value.
+	EffectiveTitle, EffectiveTemplateID string
 }
 
-// feedAudienceCols selects a feed's own audience and the audience it ends up with; the feeds table is aliased f.
-const feedAudienceCols = `f.audience_json, COALESCE(f.audience_json, c.audience_json, '')`
+// What a feed ends up with: the admin override, else the published value, else (audience) its channel's; the feeds
+// table is aliased f and channels c. They are the only place these rules are written.
+const (
+	feedEffectiveAudienceSQL = `COALESCE(f.admin_audience_json, f.audience_json, c.audience_json, '')`
+	feedEffectiveTitleSQL    = `COALESCE(f.admin_title, f.title)`
+	feedEffectiveTemplateSQL = `COALESCE(f.admin_template_id, f.template_id)`
+)
+
+// feedAudienceCols selects a feed's own audience and the audience it ends up with.
+const feedAudienceCols = `f.audience_json, ` + feedEffectiveAudienceSQL
 
 const feedFrom = `feeds f LEFT JOIN channels c ON c.id = f.channel_id`
 
@@ -52,11 +66,22 @@ type rowScanner interface{ Scan(...any) error }
 
 func scanFeed(sc rowScanner) (Feed, error) {
 	var f Feed
-	var user, title, channel, own sql.NullString
+	var user, title, channel, own, adminTitle, adminTpl, adminAud sql.NullString
 	var eff string
 	var updated int64
-	if err := sc.Scan(&f.ID, &user, &f.TemplateID, &title, &channel, &own, &eff, &f.DataJSON, &updated); err != nil {
+	if err := sc.Scan(&f.ID, &user, &f.TemplateID, &title, &channel, &own, &eff, &f.DataJSON, &updated, &adminTitle, &adminTpl, &adminAud); err != nil {
 		return Feed{}, err
+	}
+	f.EffectiveTitle, f.EffectiveTemplateID = title.String, f.TemplateID
+	if adminTitle.Valid {
+		f.AdminTitle, f.EffectiveTitle = &adminTitle.String, adminTitle.String
+	}
+	if adminTpl.Valid {
+		f.AdminTemplateID, f.EffectiveTemplateID = &adminTpl.String, adminTpl.String
+	}
+	if adminAud.Valid {
+		a := decodeAudience(adminAud.String)
+		f.AdminAudience = &a
 	}
 	f.ExternalUserID, f.Title, f.ChannelID, f.UpdatedAt = user.String, title.String, channel.String, fromUnix(updated)
 	if own.Valid {
@@ -67,7 +92,7 @@ func scanFeed(sc rowScanner) (Feed, error) {
 	return f, nil
 }
 
-const feedCols = `f.id, f.external_user_id, f.template_id, f.title, f.channel_id, ` + feedAudienceCols + `, f.data_json, f.updated_at`
+const feedCols = `f.id, f.external_user_id, f.template_id, f.title, f.channel_id, ` + feedAudienceCols + `, f.data_json, f.updated_at, f.admin_title, f.admin_template_id, f.admin_audience_json`
 
 // GetFeed returns the exact feed (id, user); user "" is the global one.
 func (s *Store) GetFeed(id, userID string) (Feed, error) {
@@ -97,7 +122,8 @@ func (s *Store) GetFeedForUser(id, userID string) (Feed, error) {
 // ListFeeds returns every feed, global and per user, sorted by id (a global feed first), without its data: DataJSON is
 // left empty. It is for the admin UI's read-only list.
 func (s *Store) ListFeeds() ([]Feed, error) {
-	rows, err := s.query(`SELECT f.id, f.external_user_id, f.template_id, f.title, f.channel_id, ` + feedAudienceCols + `, '', f.updated_at
+	rows, err := s.query(`SELECT f.id, f.external_user_id, f.template_id, f.title, f.channel_id, ` + feedAudienceCols + `, '', f.updated_at,
+		f.admin_title, f.admin_template_id, f.admin_audience_json
 		FROM ` + feedFrom + ` ORDER BY f.id, f.external_user_id IS NOT NULL, f.external_user_id`)
 	if err != nil {
 		return nil, err
@@ -116,17 +142,18 @@ func (s *Store) ListFeeds() ([]Feed, error) {
 
 // FeedListing is one entry of ListFeedsForUser; the data stays behind GetFeedForUser.
 type FeedListing struct {
-	ID        string
-	Title     string
-	Audience  Audience // the audience that applies to the feed (its own, else its channel's)
-	UpdatedAt time.Time
+	ID         string
+	Title      string   // the effective title: the admin's, else the publisher's
+	TemplateID string   // the effective template
+	Audience   Audience // the audience that applies to the feed (the admin's, else its own, else its channel's)
+	UpdatedAt  time.Time
 }
 
 // ListFeedsForUser returns the feeds GetFeedForUser would resolve for the user, one per id, sorted by id: the
 // user's own plus the global ones, the user's own winning over a global feed with the same id. It does not filter by
 // audience; callers check Audience.
 func (s *Store) ListFeedsForUser(userID string) ([]FeedListing, error) {
-	rows, err := s.query(`SELECT f.id, f.title, COALESCE(f.audience_json, c.audience_json, ''), f.updated_at FROM `+feedFrom+`
+	rows, err := s.query(`SELECT f.id, `+feedEffectiveTitleSQL+`, `+feedEffectiveTemplateSQL+`, `+feedEffectiveAudienceSQL+`, f.updated_at FROM `+feedFrom+`
 		WHERE f.external_user_id = ? OR f.external_user_id IS NULL
 		ORDER BY f.id, f.external_user_id IS NULL`, userID)
 	if err != nil {
@@ -139,7 +166,7 @@ func (s *Store) ListFeedsForUser(userID string) ([]FeedListing, error) {
 		var title sql.NullString
 		var aud string
 		var updated int64
-		if err := rows.Scan(&l.ID, &title, &aud, &updated); err != nil {
+		if err := rows.Scan(&l.ID, &title, &l.TemplateID, &aud, &updated); err != nil {
 			return nil, err
 		}
 		if n := len(out); n > 0 && out[n-1].ID == l.ID {
@@ -149,4 +176,24 @@ func (s *Store) ListFeedsForUser(userID string) ([]FeedListing, error) {
 		out = append(out, l)
 	}
 	return out, rows.Err()
+}
+
+// SetFeedOverride sets the admin overrides of the feed (id, user; user "" is the global one): nil leaves a value to
+// the publisher. It never touches updated_at. It reports false when the feed does not exist.
+func (s *Store) SetFeedOverride(id, userID string, title, templateID *string, aud *Audience) (bool, error) {
+	var a any
+	if aud != nil {
+		a = aud.encode()
+	}
+	var user any
+	if userID != "" {
+		user = userID
+	}
+	res, err := s.exec(`UPDATE feeds SET admin_title = ?, admin_template_id = ?, admin_audience_json = ?
+		WHERE id = ? AND COALESCE(external_user_id, '') = COALESCE(?, '')`, title, templateID, a, id, user)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n > 0, err
 }

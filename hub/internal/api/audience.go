@@ -145,7 +145,11 @@ func (s *server) putGroup(w http.ResponseWriter, r *http.Request) {
 		writeFieldErr(w, http.StatusBadRequest, "invalid_request", "members", "required")
 		return
 	}
-	got, e := s.saveGroup(id, *req.Members)
+	by, ok := managedBy(w, r)
+	if !ok {
+		return
+	}
+	got, e := s.saveGroup(id, *req.Members, by)
 	if e != nil {
 		s.fail(w, e)
 		return
@@ -155,7 +159,7 @@ func (s *server) putGroup(w http.ResponseWriter, r *http.Request) {
 
 // saveGroup validates a member list, replaces the group's members with it (deduplicated) and returns what is stored.
 // The caller has checked that id matches idPattern. The API and the admin UI share it.
-func (s *server) saveGroup(id string, members []string) ([]string, *apiError) {
+func (s *server) saveGroup(id string, members []string, by store.By) ([]string, *apiError) {
 	if len(members) > maxGroupMembers {
 		return nil, badField("members", "at most "+strconv.Itoa(maxGroupMembers)+" entries")
 	}
@@ -164,8 +168,8 @@ func (s *server) saveGroup(id string, members []string) ([]string, *apiError) {
 			return nil, badField("members["+strconv.Itoa(i)+"]", "required, at most 256 bytes")
 		}
 	}
-	if err := s.Store.PutGroup(id, dedupe(members)); err != nil {
-		return nil, internalErr("put group failed", err)
+	if err := s.Store.PutGroup(id, dedupe(members), by); err != nil {
+		return nil, storeErr("put group failed", err)
 	}
 	got, err := s.Store.GetGroup(id)
 	if err != nil {
@@ -204,7 +208,7 @@ func (s *server) getGroup(w http.ResponseWriter, r *http.Request) {
 
 // DELETE /api/v1/groups/{id}
 func (s *server) deleteGroup(w http.ResponseWriter, r *http.Request) {
-	ok, err := s.Store.DeleteGroup(r.PathValue("id"))
+	ok, err := s.Store.DeleteGroup(r.PathValue("id"), store.By{})
 	if err != nil {
 		s.internal(w, "delete group failed", err)
 		return

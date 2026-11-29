@@ -1,0 +1,30 @@
+{
+  "channel": "",
+  "effective": {
+    "audience": {
+      "groups": [],
+      "mode": "everyone",
+      "users": []
+    },
+    "audience_from": "feed",
+    "template_id": "",
+    "title": "Other"
+  },
+  "external_user_id": "",
+  "id": "news",
+  "override": {
+    "audience": null,
+    "template_id": "",
+    "title": null
+  },
+  "published": {
+    "audience": {
+      "groups": [],
+      "mode": "everyone",
+      "users": []
+    },
+    "template_id": "status",
+    "title": "Other"
+  },
+  "updated_at": "2023-11-14T22:13:20Z"
+}
