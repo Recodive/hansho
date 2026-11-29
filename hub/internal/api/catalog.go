@@ -78,6 +78,21 @@ func managedBy(w http.ResponseWriter, r *http.Request) (store.By, bool) {
 	return store.By{ManagedBy: v}, true
 }
 
+// adopt is what a read by a named sender does: it marks an unmarked object as the sender's, so Terraform's refresh locks what
+// it tracks even when nothing differs and it never writes. A mark that is already set stays; a bad header is ignored on a read.
+// It reports false after answering a failure.
+func (s *server) adopt(w http.ResponseWriter, r *http.Request, table, id string) bool {
+	v := strings.TrimSpace(r.Header.Get(managedByHeader))
+	if v == "" || !managedByPattern.MatchString(v) {
+		return true
+	}
+	if err := s.Store.AdoptManagedBy(table, id, v); err != nil {
+		s.internal(w, "adopt failed", err)
+		return false
+	}
+	return true
+}
+
 // storeErr maps a failed catalog write: an object the admin may not touch is 409 managed, anything else is a 500.
 func storeErr(what string, err error) *apiError {
 	if errors.Is(err, store.ErrManaged) {
@@ -187,6 +202,9 @@ func (s *server) getChannel(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		s.internal(w, "channel lookup failed", err)
+		return
+	}
+	if !s.adopt(w, r, "channels", c.ID) {
 		return
 	}
 	writeJSON(w, http.StatusOK, senderViewOf(c))
@@ -321,6 +339,9 @@ func (s *server) getTemplate(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, "template lookup failed", err)
 		return
 	}
+	if !s.adopt(w, r, "templates", t.ID) {
+		return
+	}
 	writeJSON(w, http.StatusOK, templateView{t.ID, t.Version, t.Body})
 }
 
@@ -378,6 +399,9 @@ func (s *server) getSound(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		s.internal(w, "sound lookup failed", err)
+		return
+	}
+	if !s.adopt(w, r, "sounds", x.ID) {
 		return
 	}
 	writeJSON(w, http.StatusOK, soundView{x.ID, x.ContentType, x.Size, x.SHA256})

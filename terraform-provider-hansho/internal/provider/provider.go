@@ -86,7 +86,7 @@ func (p *hanshoProvider) Configure(ctx context.Context, req provider.ConfigureRe
 }
 
 // managedBy marks every request as written by Terraform, so the hub shows the object as managed. Terraform only writes
-// on a diff, so the mark follows diffs (README).
+// on a diff; a hub from 0.2.9 also marks what a read names, so a refresh locks everything in the state (README).
 type managedBy struct{ next http.RoundTripper }
 
 func (m managedBy) RoundTrip(r *http.Request) (*http.Response, error) {

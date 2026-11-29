@@ -91,6 +91,21 @@ func (s *Store) ClearManagedBy(table, id string) (bool, error) {
 	return n > 0, err
 }
 
+// AdoptManagedBy marks an unmarked object of table with mark (a sender claiming what it reads); a mark already there stays.
+// Same tables as ClearManagedBy.
+func (s *Store) AdoptManagedBy(table, id, mark string) error {
+	q := `UPDATE ` + table + ` SET managed_by = ? WHERE id = ? AND managed_by = ''`
+	switch table {
+	case "channels":
+		q += ` AND deleted_at IS NULL`
+	case "groups", "templates", "sounds":
+	default:
+		panic("store: AdoptManagedBy: unknown table " + table)
+	}
+	_, err := s.exec(q, mark, id)
+	return err
+}
+
 const guard = ` WHERE NOT ? OR `
 const liveChannel = ` AND deleted_at IS NULL`
 

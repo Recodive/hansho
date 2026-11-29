@@ -203,6 +203,9 @@ func (s *server) getGroup(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, "group lookup failed", err)
 		return
 	}
+	if !s.adopt(w, r, "groups", r.PathValue("id")) {
+		return
+	}
 	writeJSON(w, http.StatusOK, groupView{ID: r.PathValue("id"), Members: members})
 }
 
