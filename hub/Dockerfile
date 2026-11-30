@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM --platform=$BUILDPLATFORM node:24-alpine AS admin
+FROM --platform=$BUILDPLATFORM node:26-alpine AS admin
 RUN npm install -g pnpm@12.21.0
 WORKDIR /src
 COPY admin-ui/package.json admin-ui/pnpm-lock.yaml admin-ui/pnpm-workspace.yaml ./
