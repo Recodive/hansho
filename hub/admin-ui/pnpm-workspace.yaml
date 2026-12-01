@@ -2,7 +2,7 @@ allowBuilds:
   esbuild: true
 overrides:
   # Build-time only (nitro's archiver); 10.x has GHSA globparts amplification.
-  readdir-glob>minimatch: ^11.0.1
+  readdir-glob>minimatch: 11.0.10
   # Build/test-time only (@vue/test-utils > js-beautify); GHSA-3g3m-2fjr-6pw4 / GHSA-g3hv-75wg-m249.
-  js-beautify>glob: ^14.0.2
-  editorconfig>minimatch: ^11.0.1
+  js-beautify>glob: 14.0.7
+  editorconfig>minimatch: 11.0.10
